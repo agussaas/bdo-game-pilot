@@ -1411,6 +1411,9 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     imgTx("readwrite", function (s) { s.clear(); }).then(imgRender).then(function () {
       imgSay("");
     }).catch(imgFail);
+    /* Pilot di Import/Export kembali ke default (tidak dipilih) */
+    document.getElementById("data-pilot").value = "";
+    document.getElementById("data-msg").textContent = "";
     closePurge();
   };
   document.getElementById("purge-reset").addEventListener("click", function () { purgeAll("reset"); });
