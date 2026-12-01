@@ -978,9 +978,11 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </ul>
 <p><strong>Jadwal</strong></p>
 <ul>
-<li><a href="https://docs.google.com/spreadsheets/d/1m4p1gzCgbTrQUMn81e2YGEZ3s23WesE5s8fZaH1ViKY/" target="_blank" rel="noopener noreferrer">jadwal</a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1m4p1gzCgbTrQUMn81e2YGEZ3s23WesE5s8fZaH1ViKY" target="_blank" rel="noopener noreferrer">jadwal</a></li>
 <li><a href="https://docs.google.com/spreadsheets/d/1bupn8hYu76W0qqRJwsXkNQ4p7o3EzJyzoCNpEygu7Us" target="_blank" rel="noopener noreferrer">Jadwal MOD & Pilot</a></li>
 <li><a href="https://docs.google.com/spreadsheets/d/12S_BWkK6dUQLzZ3NmvwyRUKsk046Sv4FZDC3Thv41Mo" target="_blank" rel="noopener noreferrer">jadwal ascendant</a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1wWBxLookDWxLSQg2OWETMrEpOi7Q7tx-udNJI72cPt8" target="_blank" rel="noopener noreferrer">Piket Mess & IURAN Wajib</a></li>
+<li><a href="SOTK%20(PERATURAN%20-%20OPERATOR%20MMOPILOT).pdf" target="_blank" rel="noopener noreferrer">SOTK (PERATURAN - OPERATOR MMOPILOT).pdf</a></li>
 </ul>
 </section>
 
@@ -1264,6 +1266,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <!-- Import/Export dialog -->
 <dialog id="data-dialog" aria-labelledby="data-title">
 <h2 id="data-title">Import/Export</h2>
+<p><select id="data-pilot" name="pilot" aria-label="Pilot (opsional, untuk nama file Export)"><option value="" selected>Pilot (opsional): tidak dipilih</option></select></p>
 <p><button type="button" id="data-import">Import</button> <button type="button" id="data-export">Export</button></p>
 <p id="data-msg" role="status"></p>
 <input type="file" id="data-file" accept="application/json,.json" hidden>
@@ -1447,7 +1450,9 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     var json = JSON.stringify({ app: "bdo-game-pilot", version: 2, exported: new Date().toISOString(), data: data, images: images }, null, 2);
     var d = new Date();
     var pad = function (n) { return String(n).padStart(2, "0"); };
-    var name = "bdo-game-pilot-" + pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear() + "_" + pad(d.getHours()) + "-" + pad(d.getMinutes()) + "-" + pad(d.getSeconds()) + ".json";
+    var stamp = pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear() + "_" + pad(d.getHours()) + "-" + pad(d.getMinutes()) + "-" + pad(d.getSeconds());
+    var pp = PILOTS[document.getElementById("data-pilot").value];
+    var name = "bdo-game-pilot-" + stamp + (pp ? "-" + pp.nama + (pp.absen ? "-" + pp.absen : "") : "") + ".json";
     var url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     var a = document.createElement("a");
     a.href = url;
@@ -1456,7 +1461,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    dataMsg.textContent = "Export berhasil: " + name + " (" + images.length + " image)";
+    dataMsg.textContent = "Export berhasil: " + name;
     }).catch(function (e) {
       dataMsg.textContent = "Export gagal: " + ((e && e.message) || "terjadi kesalahan");
     });
@@ -3067,6 +3072,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 
   /* 12. Login Logout */
   var PILOTS = {
+    adib: { nama: "ADIB", divisi: "ASCENDANT", absen: "HK136" },
     agus: { nama: "AGUS", divisi: "ASCENDANT", absen: "HK059" },
     ali: { nama: "ALI", divisi: "ASCENDANT", absen: "HK098" },
     anas: { nama: "ANAS", divisi: "ASCENDANT", absen: "HK018" },
@@ -3107,6 +3113,17 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     sel.appendChild(c);
     sel.value = "agus";
   });
+
+  /* Dropdown pilot Import/Export (opsional, untuk nama file) */
+  (function () {
+    var sel = document.getElementById("data-pilot");
+    Object.keys(PILOTS).forEach(function (k) {
+      var o = document.createElement("option");
+      o.value = k;
+      o.textContent = PILOTS[k].nama + (PILOTS[k].absen ? " (" + PILOTS[k].absen + ")" : "");
+      sel.appendChild(o);
+    });
+  })();
 
   var calcLogin = function () {
     var v = function (id) { return document.getElementById(id).value.trim(); };
