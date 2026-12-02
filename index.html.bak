@@ -1142,8 +1142,11 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <p><label for="rp-type">Type Job:</label> <select id="rp-type" name="type">
 <option value="HOURLY" selected>HOURLY</option>
 <option value="FARM">FARM</option>
+<option value="LVL">LVL</option>
+<option value="ACV">ACV</option>
 </select></p>
 <p><label for="rp-progress">Progress:</label> <input type="text" id="rp-progress" name="progress" value=""></p>
+<p id="rp-plist-row" hidden><label for="rp-plist">Progress (rincian):</label> <textarea id="rp-plist" name="plist" rows="3" cols="40" placeholder="Satu progress per baris"></textarea></p>
 <p><label for="rp-p-spot">Spot (Progress):</label> <input type="text" id="rp-p-spot" name="p-spot" value=""></p>
 <p><label for="rp-ls">LS:</label> <input type="text" id="rp-ls" name="ls" value=""></p>
 <p><label for="rp-buff">Buff (Opsional):</label> <input type="text" id="rp-buff" name="buff" value=""></p>
@@ -1172,7 +1175,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li><em>FARM</em>: Progress diisi silver (contoh <code>11.2 B</code>), Total diisi total progress (contoh <code>369 B</code>) dan Target diisi target silver keseluruhan (contoh <code>500 B</code>). Sell in storage, Listed CM (TAX), dan Keep hanya muncul di FARM</li>
 <li>Field yang dikosongkan akan tampil <code>-</code> di output, kecuali Progress, TL, Class, dan Agris yang selalu mengikuti isi form</li>
 <li>Keterangan, Kendala, dan Note: tulis hanya satu per baris, jika kosong: <code>-</code></li>
-<li class="red">Form import laporan hanya support <em>HOURLY</em> dan <em>FARM</em></li>
+<li><em>LVL</em> dan <em>ACV</em>: Progress diisi satu progress per baris, lalu Class diisi seperti biasa. Field LS, Buff, TL, Crystal, Total, dan Target tidak usah diinput</li>
+<li class="red">Form import laporan support <em>HOURLY</em>, <em>FARM</em>, <em>LVL</em>, dan <em>ACV</em></li>
 <li class="red">Bagian <em>No Login</em>, <em>Nama</em>, <em>Divisi</em>, dan <em>No Absen</em> tidak di parse di form load import</li></ul>
 </section>
 
@@ -3222,6 +3226,11 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     };
 
     var farm = v("rp-type") === "FARM";
+    var simple = v("rp-type") === "LVL" || v("rp-type") === "ACV";
+    ["rp-p-spot", "rp-ls", "rp-buff", "rp-tl", "rp-crystal", "rp-total", "rp-target"].forEach(function (id) {
+      document.getElementById(id).parentNode.hidden = simple;
+    });
+    document.getElementById("rp-plist-row").hidden = !simple;
     var rpSpace = document.getElementById("rp-format").value === "space";
     var rpSep = function (defSpace) { return rpSpace || defSpace ? " : " : ": "; };
     ["rp-sell-row", "rp-listed-row", "rp-keep-row"].forEach(function (id) {
@@ -3272,11 +3281,15 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       "Divisi" + rpSep(false) + v("rp-divisi"),
       "No Absen" + rpSep(true) + v("rp-absen"),
       "Type Job" + rpSep(false) + v("rp-type"),
-      "Progress" + rpSep(false) + v("rp-progress") + progressDetail,
+      "Progress" + rpSep(false) + v("rp-progress") + (simple ? "" : progressDetail),
       ""
     ];
 
-    var mid = farm ? [
+    var plist = document.getElementById("rp-plist").value.split("\n").map(function (s) {
+      return s.replace(/^\s*-\s*/, "").trim();
+    }).filter(function (s) { return s; });
+    if (!plist.length && v("rp-progress")) plist = [v("rp-progress")];
+    var mid = simple ? ["Progress :"].concat(plist.map(function (s) { return "- " + s; })) : farm ? [
       "Gaining :",
       "- " + pSpot + " : " + v("rp-tl"),
       "========================================",
@@ -3299,9 +3312,9 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 
     var tail = [""].concat(list("Keterangan", "rp-ket"), [
       "",
-      "Class : " + v("rp-class").toUpperCase(),
-      "Grinding Spot : " + spot,
-      (farm ? "Agris yang Digunakan : " : "Agris Yang Digunakan : ") + v("rp-agris"),
+      "Class : " + (simple ? dash(v("rp-class")) : v("rp-class")).toUpperCase(),
+      "Grinding Spot : " + (simple ? dash(spot) : spot),
+      simple ? "Agris yang digunakan : " + dash(v("rp-agris")) : (farm ? "Agris yang Digunakan : " : "Agris Yang Digunakan : ") + v("rp-agris"),
       ""
     ], list("Kendala", "rp-kendala"), [""], list("Note", "rp-note"));
 
@@ -3344,6 +3357,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     document.getElementById("rp-class").value = "";
     document.getElementById("rp-spot").value = "";
     document.getElementById("rp-progress").value = "";
+    document.getElementById("rp-plist").value = "";
     document.getElementById("rp-p-spot").value = "";
     document.getElementById("rp-ls").value = "";
     document.getElementById("rp-buff").value = "";
@@ -3399,7 +3413,9 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     }
 
     // F. Parse Total Hours / Target seluruhnya
-    if (jobType === "FARM") {
+    if (jobType === "LVL" || jobType === "ACV") {
+      logThis("[SKIP] Total tidak dipakai untuk " + jobType);
+    } else if (jobType === "FARM") {
       var matchSell = rawText.match(/Sell in storage\s*:\s*(.+)/i);
       if (matchSell) {
         document.getElementById("rp-sell").value = matchSell[1].trim();
@@ -3447,9 +3463,26 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 
     // G. Parse Progress
     var matchFullProg = rawText.match(/Progress\s*:\s*([^\(\n]+)(?:\(([^)]+)\))?/i);
-    if (matchFullProg) {
-      if (matchFullProg[1]) {
-        document.getElementById("rp-progress").value = matchFullProg[1].trim();
+    if (jobType === "LVL" || jobType === "ACV") {
+      var mHead = rawText.match(/(?:^|\n)[ \t]*Progress[ \t]*:[ \t]*([^\n]+)/i);
+      if (mHead && mHead[1].trim()) {
+        document.getElementById("rp-progress").value = mHead[1].trim();
+        logThis("[OK] Progress: " + mHead[1].trim());
+      } else {
+        logThis("[FAILED] Progress tidak ditemukan");
+      }
+      var mList = rawText.match(/(?:^|\n)[ \t]*Progress[ \t]*:[ \t]*\n([\s\S]*?)(?=\n[ \t]*\n|\n[ \t]*Keterangan|$)/i);
+      if (mList) {
+        var plistLines = mList[1].split("\n").map(function (s) {
+          return s.replace(/^\s*-\s*/, "").trim();
+        }).filter(function (s) { return s; });
+        document.getElementById("rp-plist").value = plistLines.join("\n");
+        logThis("[OK] Progress rincian: " + plistLines.length + " baris");
+      } else {
+        logThis("[WARN] Progress rincian tidak ditemukan");
+      }
+    } else if (matchFullProg) {
+      if (matchFullProg[1]) {        document.getElementById("rp-progress").value = matchFullProg[1].trim();
         logThis("[OK] Progress: " + matchFullProg[1].trim());
       }
       
@@ -3507,7 +3540,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       } else {
         logThis("[WARN] Crystal kosong");
       }
-    } else {
+    } else if (jobType !== "LVL" && jobType !== "ACV") {
       logThis("[FAILED] Crystal tidak ditemukan");
     }
 
