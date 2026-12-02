@@ -1146,7 +1146,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <option value="ACV">ACV</option>
 </select></p>
 <p><label for="rp-progress">Progress:</label> <input type="text" id="rp-progress" name="progress" value=""></p>
-<p id="rp-plist-row" hidden><label for="rp-plist">Progress (rincian):</label> <textarea id="rp-plist" name="plist" rows="3" cols="40" placeholder="Satu progress per baris"></textarea></p>
+<p id="rp-plist-row" hidden><label for="rp-plist">Progress (Lists):</label> <textarea id="rp-plist" name="plist" rows="3" cols="40" placeholder="Satu progress per baris"></textarea></p>
 <p><label for="rp-p-spot">Spot (Progress):</label> <input type="text" id="rp-p-spot" name="p-spot" value=""></p>
 <p><label for="rp-ls">LS:</label> <input type="text" id="rp-ls" name="ls" value=""></p>
 <p><label for="rp-buff">Buff (Opsional):</label> <input type="text" id="rp-buff" name="buff" value=""></p>
@@ -3477,9 +3477,9 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
           return s.replace(/^\s*-\s*/, "").trim();
         }).filter(function (s) { return s; });
         document.getElementById("rp-plist").value = plistLines.join("\n");
-        logThis("[OK] Progress rincian: " + plistLines.length + " baris");
+        logThis("[OK] Progress (Lists): " + plistLines.length + " baris");
       } else {
-        logThis("[WARN] Progress rincian tidak ditemukan");
+        logThis("[WARN] Progress (Lists) tidak ditemukan");
       }
     } else if (matchFullProg) {
       if (matchFullProg[1]) {        document.getElementById("rp-progress").value = matchFullProg[1].trim();
@@ -3560,7 +3560,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     }
 
     // K. Parse Kendala
-    var matchKendala = rawText.match(/(?:^|\n)[ \t]*Kendala\s*:\s*\n?([\s\S]*?)(?=\n\s*(?:Class\s*:|Character\s*:|Grinding Spot\s*:|Agris[^\n:]*:|Keterangan\s*:|Note\s*:|======|$))/i);
+    var matchKendala = rawText.match(/(?:^|\n)[ \t]*Kendala\s*:\s*\n?([\s\S]*?)(?=\n\s*(?:Class\s*:|Character\s*:|Grinding Spot\s*:|Agris[^\n:]*:|Keterangan\s*:|Note[ \t]*(?::|\n|$)|======|$))/i);
     if (matchKendala) {
       var kendalaText = matchKendala[1].trim();
       if (kendalaText && kendalaText !== "-") {
@@ -3575,7 +3575,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     }
 
     // L. Parse Note
-    var matchNote = rawText.match(/(?:^|\n)[ \t]*Note[ \t]*:[ \t]*\n?([\s\S]*)/i);
+    var matchNote = rawText.match(/(?:^|\n)[ \t]*Note[ \t]*(?::[ \t]*\n?|\n)([\s\S]*)/i);
     if (matchNote) {
       var noteContent = matchNote[1].trim();
       if (noteContent && noteContent !== "-") {
