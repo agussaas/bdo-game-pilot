@@ -42,13 +42,15 @@
 :root { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-:root {
-  --bg: light-dark(#ffffff, #121212);
-  --fg: light-dark(#1a1a1a, #ededed);
-  --ctl: light-dark(#f3f3f3, #262626);
-  --bd: light-dark(#6b6b6b, #9a9a9a);
-  --sel-bg: light-dark(#1a1a1a, #ededed);
-  --sel-fg: light-dark(#ffffff, #121212);
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#ffffff, #121212);
+    --fg: light-dark(#1a1a1a, #ededed);
+    --ctl: light-dark(#f3f3f3, #262626);
+    --bd: light-dark(#6b6b6b, #9a9a9a);
+    --sel-bg: light-dark(#1a1a1a, #ededed);
+    --sel-fg: light-dark(#ffffff, #121212);
+  }
 }
 body { background: var(--bg); color: var(--fg); }
 button, input, select, textarea { background: var(--ctl); color: var(--fg); border: 1px solid var(--bd); }
@@ -150,7 +152,8 @@ input:disabled, select:disabled, textarea:disabled { opacity: 0.55; cursor: not-
 figure { min-width: 0; margin: 0; }
 img { display: block; max-width: 100%; height: auto; border: 1px solid var(--bd); border-radius: 0.5rem; }
 figcaption { margin-top: 0.5rem; font-size: 0.875rem; }
-input.result { border-style: dashed; background: transparent; opacity: 0.85; cursor: default; }
+input.result { border-style: dashed; background: var(--ctl); opacity: 0.85; cursor: default; }
+td input:not(.result) { background: var(--bg); }
 .table-wrap { overflow-x: auto; margin: 0 0 1rem; -webkit-overflow-scrolling: touch; }
 table { width: 100%; min-width: 46rem; border-collapse: collapse; }
 th, td { border: 1px solid var(--bd); padding: 0.4rem 0.5rem; text-align: left; vertical-align: middle; white-space: nowrap; }
@@ -1032,7 +1035,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <div id="form-login">
 <fieldset>
 <legend>Login</legend>
-<p><label for="lg-format">Format:</label> <select id="lg-format" name="format"><option value="default" selected>Default (Nama: AGUS)</option><option value="space">Spasi (Nama : AGUS)</option></select></p>
+<p><label for="lg-format">Format:</label> <select id="lg-format" name="format"><option value="default">Template (Nama: AGUS)</option><option value="space" selected>Spasi (Nama : AGUS)</option></select></p>
 <p><label for="lg-pilot">Pilot:</label> <select id="lg-pilot" name="pilot" aria-label="Pilih data pilot (Login)"></select></p>
 <p><label for="lg-nama">Nama:</label> <input type="text" id="lg-nama" name="nama" value="AGUS"></p>
 <p><label for="lg-divisi">Divisi:</label> <select id="lg-divisi" name="divisi">
@@ -1052,7 +1055,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <div id="form-logout">
 <fieldset>
 <legend>Logout</legend>
-<p><label for="lo-format">Format:</label> <select id="lo-format" name="format"><option value="default" selected>Default (Nama: AGUS)</option><option value="space">Spasi (Nama : AGUS)</option></select></p>
+<p><label for="lo-format">Format:</label> <select id="lo-format" name="format"><option value="default">Template (Nama: AGUS)</option><option value="space" selected>Spasi (Nama : AGUS)</option></select></p>
 <p><label for="lo-pilot">Pilot:</label> <select id="lo-pilot" name="pilot" aria-label="Pilih data pilot (Logout)"></select></p>
 <p><label for="lo-login">No Login:</label> <input type="text" id="lo-login" name="login" value=""></p>
 <p><label for="lo-order">No Order:</label> <input type="text" inputmode="numeric" id="lo-order" name="order" value=""></p>
@@ -1090,7 +1093,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <p><strong>Note:</strong></p>
 <ul>
 <li>Pilih <em>Pilot</em> untuk otomatis mengisi Nama, Divisi, dan No Absen</li>
-<li><em>Format</em>: pilih <em>Default</em> untuk <code>Nama: AGUS</code> atau <em>Spasi</em> untuk <code>Nama : AGUS</code>, berlaku untuk semua baris di output Login atau Logout masing-masing</li>
+<li><em>Format</em>: pilih <em>Template</em> untuk <code>Nama: AGUS</code> atau <em>Spasi</em> (default) untuk <code>Nama : AGUS</code>, berlaku untuk semua baris di output Login atau Logout masing-masing</li>
 <li><em>Type Job: LAIN2</em> dipakai untuk di luar jam order:
 <ul>
 <li><code>USED</code>: owner masih login atau main</li>
@@ -1121,7 +1124,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <fieldset>
 <legend>Input</legend>
 <p><label for="rp-pilot">Pilot:</label> <select id="rp-pilot" name="pilot" aria-label="Pilih data pilot (Laporan)"></select></p>
-<p><label for="rp-format">Format:</label> <select id="rp-format" name="format"><option value="default" selected>Default (Nama: AGUS)</option><option value="space">Spasi (Nama : AGUS)</option></select></p>
+<p><label for="rp-format">Format:</label> <select id="rp-format" name="format"><option value="default">Template (Nama: AGUS)</option><option value="space" selected>Spasi (Nama : AGUS)</option></select></p>
 <fieldset class="import-box">
 <legend>Import</legend>
 <p><textarea id="rp-import-text" rows="4" cols="40" placeholder="Paste laporan di sini"></textarea></p>
@@ -1170,7 +1173,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <p><strong>Note:</strong></p>
 <ul>
 <li>Pilih <em>Pilot</em> untuk otomatis mengisi Nama, Divisi, dan No Absen</li>
-<li><em>Format</em>: pilih <em>Default</em> untuk <code>Nama: AGUS</code> atau <em>Spasi</em> untuk <code>Nama : AGUS</code>, berlaku untuk bagian atas laporan (No Login sampai Progress). Bagian bawah memang sudah memakai spasi</li>
+<li><em>Format</em>: pilih <em>Template</em> untuk <code>Nama: AGUS</code> atau <em>Spasi</em> (default) untuk <code>Nama : AGUS</code>, berlaku untuk bagian atas laporan (No Login sampai Progress). Bagian bawah memang sudah memakai spasi</li>
 <li><em>HOURLY</em>: Progress diisi waktu (contoh <code>56 M</code>), Total diisi total jam (contoh <code>43 H 20 M</code>) dan Target diisi target jam (contoh <code>70 H</code>)</li>
 <li><em>FARM</em>: Progress diisi silver (contoh <code>11.2 B</code>), Total diisi total progress (contoh <code>369 B</code>) dan Target diisi target silver keseluruhan (contoh <code>500 B</code>). Sell in storage, Listed CM (TAX), dan Keep hanya muncul di FARM</li>
 <li>Field yang dikosongkan akan tampil <code>-</code> di output, kecuali Progress, TL, Class, dan Agris yang selalu mengikuti isi form</li>
@@ -1201,7 +1204,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 
 <fieldset>
 <legend>Upload Image</legend>
-<p><input type="file" id="pi-file" data-raw accept="image/*" multiple aria-label="Pilih gambar"></p>
+<p><input type="file" id="pi-file" data-raw accept="image/png,image/jpeg,image/gif,image/webp" multiple aria-label="Pilih gambar"></p>
 <p><button type="button" id="pi-paste">Paste dari clipboard</button> <button type="button" id="pi-delete-all">Hapus semua</button></p>
 <p id="pi-msg" role="status"></p>
 <div id="pi-list"></div>
@@ -1244,6 +1247,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li>Image disimpan di browser (tidak diupload ke server)</li>
 <li>Klik image untuk membuka gambar di ukuran penuh</li>
 <li class="red">Jika tombol <em>Paste dari clipboard</em> tidak bisa, pakai <code>Ctrl+V</code></li>
+</ul>
 </section>
 
 </main>
@@ -1408,6 +1412,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     if (!inside) closePurge();
   });
   var purgeAll = function (prefix) {
+    if (!window.confirm("Yakin? Semua tab dan semua gambar akan di-" + prefix + ".")) return;
     Array.prototype.forEach.call(document.querySelectorAll('main button[id^="' + prefix + '-"]'), function (b) {
       b.click();
     });
@@ -1455,6 +1460,10 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     });
     imgExportAll().then(function (images) {
     var json = JSON.stringify({ app: "bdo-game-pilot", version: 2, exported: new Date().toISOString(), data: data, images: images }, null, 2);
+    if (json.length > 190 * 1024 * 1024) {
+      dataMsg.textContent = "Export gagal: data terlalu besar (maks 200 MB), hapus beberapa gambar dulu";
+      return;
+    }
     var d = new Date();
     var pad = function (n) { return String(n).padStart(2, "0"); };
     var stamp = pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear() + "_" + pad(d.getHours()) + "-" + pad(d.getMinutes()) + "-" + pad(d.getSeconds());
@@ -3376,9 +3385,17 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     // B. Type Job (HOURLY atau FARM)
     var matchType = rawText.match(/Type Job\s*:\s*(.+)/i);
     var jobType = matchType ? matchType[1].trim().toUpperCase() : "HOURLY";
-    document.getElementById("rp-type").value = jobType;
-    if (matchType) {
+    var typeSel = document.getElementById("rp-type");
+    typeSel.value = jobType;
+    if (typeSel.value !== jobType) {
+      logThis("[WARN] Type Job '" + jobType + "' tidak didukung, dipakai HOURLY");
+      jobType = "HOURLY";
+      typeSel.value = jobType;
+    }
+    if (matchType && typeSel.value === jobType && !/tidak didukung/.test(logs[logs.length - 1] || "")) {
       logThis("[OK] Type Job: " + jobType);
+    } else if (matchType) {
+      /* sudah dilog WARN di atas */
     } else {
       logThis("[FAILED] Type Job tidak ditemukan");
     }
@@ -3766,6 +3783,10 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     if (abs < 1000) return full;
     var unit = abs >= 1e12 ? ["T", 1e12] : abs >= 1e9 ? ["B", 1e9] : abs >= 1e6 ? ["M", 1e6] : ["K", 1e3];
     var short = Math.round(abs / unit[1] * 100) / 100;
+    if (short >= 1000 && unit[0] !== "T") {
+      unit = unit[0] === "K" ? ["M", 1e6] : unit[0] === "M" ? ["B", 1e9] : ["T", 1e12];
+      short = Math.round(abs / unit[1] * 100) / 100;
+    }
     return full + " (" + (r < 0 ? "-" : "") + short + " " + unit[0] + ")";
   };
 
@@ -3797,6 +3818,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   var IMG_STORE = "images";
   var IMG_MAX_BYTES = 10 * 1024 * 1024;
   var IMG_MAX_COUNT = 100;
+  var IMG_OK = /^image\/(png|jpe?g|gif|webp)$/i;
   var imgList = document.getElementById("pi-list");
   var imgMsg = document.getElementById("pi-msg");
   var imgFile = document.getElementById("pi-file");
@@ -3894,7 +3916,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   };
 
   var imgAdd = function (files) {
-    var list = Array.prototype.slice.call(files).filter(function (f) { return /^image\//.test(f.type); });
+    var list = Array.prototype.slice.call(files).filter(function (f) { return IMG_OK.test(f.type); });
     if (!list.length) { imgSay("Tidak ada gambar yang bisa ditambahkan"); return Promise.resolve(); }
     var ok = list.filter(function (f) { return f.size <= IMG_MAX_BYTES; });
     var tooBig = list.length - ok.length;
@@ -3925,7 +3947,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     if (document.getElementById("panel-pilot").hidden) return;
     var cd = ev.clipboardData;
     if (!cd || !cd.files || !cd.files.length) return;
-    var imgs = Array.prototype.filter.call(cd.files, function (f) { return /^image\//.test(f.type); });
+    var imgs = Array.prototype.filter.call(cd.files, function (f) { return IMG_OK.test(f.type); });
     if (!imgs.length) return;
     var tg = ev.target;
     var inField = tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA");
@@ -3943,7 +3965,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     navigator.clipboard.read().then(function (items) {
       var jobs = [];
       items.forEach(function (it) {
-        var t = it.types.filter(function (x) { return /^image\//.test(x); })[0];
+        var t = it.types.filter(function (x) { return IMG_OK.test(x); })[0];
         if (t) {
           jobs.push(it.getType(t).then(function (b) {
             return new File([b], "image." + imgExt(t), { type: t });
@@ -3990,7 +4012,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   };
   var imgExportAll = function () {
     return imgTx("readonly", function (s) { return s.getAll(); }).then(function (rows) {
-      rows = (rows || []).sort(function (a, b) { return a.id - b.id; });
+      rows = (rows || []).filter(function (r) { return IMG_OK.test(r.type); }).sort(function (a, b) { return a.id - b.id; });
       return Promise.all(rows.map(function (r) {
         return imgBlobToData(r.blob).then(function (data) {
           return { name: r.name, type: r.type, time: r.time, data: data };
@@ -4000,8 +4022,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   };
   var imgValid = function (arr) {
     return Array.isArray(arr) && arr.length <= IMG_MAX_COUNT && arr.every(function (x) {
-      return x && typeof x.name === "string" && typeof x.type === "string" && /^image\//.test(x.type) &&
-        typeof x.data === "string" && /^data:image\/[a-z0-9.+-]+;base64,/i.test(x.data);
+      return x && typeof x.name === "string" && typeof x.type === "string" && IMG_OK.test(x.type) &&
+        typeof x.data === "string" && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(x.data);
     });
   };
   var imgFromData = function (x) {
