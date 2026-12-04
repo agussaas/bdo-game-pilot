@@ -133,6 +133,10 @@ dialog {
   border-radius: 0.5rem;
 }
 dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+#image-dialog { width: min(60rem, calc(100% - 2rem)); text-align: center; }
+#image-dialog:focus { outline: none; }
+#image-dialog img { margin-inline: auto; width: auto; max-width: 100%; max-height: calc(100vh - 9rem); object-fit: contain; }
+#data-dialog:focus { outline: none; }
 #data-msg:empty { display: none; }
 dialog ul {list-style: none; padding-left: 0; }
 dialog a { display: inline-block; padding: 0.25rem 0; }
@@ -241,7 +245,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <legend>Input (H:MM:SS)</legend>
 <p><label for="sw-h">Jam (H)</label> <input type="text" inputmode="decimal" id="sw-h" name="h" value="8" required></p>
 <p><label for="sw-m">Menit (MM)</label> <input type="text" inputmode="decimal" id="sw-m" name="m" value="45" required></p>
-<p><label for="sw-s">Detik (SS)</label> <input type="text" inputmode="decimal" id="sw-s" name="s" value="21" required></p>
+<p><label for="sw-s">Detik (SS)</label> <input type="text" inputmode="decimal" id="sw-s" name="s" value="00" required></p>
 <p><button type="button" id="reset-stopwatch">Reset</button> <button type="button" id="clear-stopwatch">Clear</button></p>
 </fieldset>
 <p><label for="sw-out"><strong>Paste di browser console</strong></label></p>
@@ -266,7 +270,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <div id="form-hourly">
 <fieldset>
 <legend>Input</legend>
-<p><label for="h-total">Total TL:</label> <input type="text" inputmode="decimal" id="h-total" name="total" value="97,000"></p>
+<p><label for="h-total">Total TL:</label> <input type="text" inputmode="decimal" id="h-total" name="total" value="96,250"></p>
 <p><label for="h-rate">TL per jam (note):</label> <input type="text" inputmode="decimal" id="h-rate" name="rate" value="11,000"></p>
 <p><label><input type="checkbox" id="h-drop-on" name="drop-on" aria-controls="h-drop h-drate"> 100% Drop Amount (Blessing of Old Moon Scroll, [Event] Golden Blessing of Agris):</label> <input type="text" inputmode="decimal" id="h-drop" name="drop" value="1" disabled aria-label="Jumlah item 100% Drop Amount yang digunakan, masing-masing 1 jam"></p>
 <p><label for="h-drate">TL/hr dengan Agris (note):</label> <input type="text" inputmode="decimal" id="h-drate" name="drate" value="19,000" disabled></p>
@@ -279,11 +283,11 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <p><label for="h-time">Time (approx.):</label> <textarea id="h-time" name="time" rows="1" cols="50" readonly></textarea></p>
 <p><strong>Contoh:</strong></p>
 <ul>
-<li>Total perolehan TL dalam satu shift: <code>97,000</code></li>
+<li>Total perolehan TL dalam satu shift: <code>96,250</code></li>
 <li><em>TL per jam sesuai patokan yang ada di note: <code>11,000</code></em></li>
-<li>Progress: <samp>8 Hours 49 Minutes 5 Seconds</samp></li>
-<li>Jika <em>100% Drop Amount</em> dicentang (<code>digunakan 1x</code>) dengan patokan TL/hr dengan Agris (<code>19,000</code>); Progress: <samp>8 Hours 5 Minutes 27 Seconds</samp></li>
-<li>Jika <em>Target</em> dicentang dan diisi <code>9 H</code>: Target TL <samp>99,000 TL</samp>, Kurang TL <samp>2,000 TL</samp>, Time (approx.) <samp>0 Hours 10 Minutes 55 Seconds</samp></li>
+<li>Progress: <samp>8 Hours 45 Minutes 0 Seconds</samp></li>
+<li>Jika <em>100% Drop Amount</em> dicentang (<code>digunakan 1x</code>) dengan patokan TL/hr dengan Agris (<code>19,000</code>); Progress: <samp>8 Hours 1 Minutes 21 Seconds</samp></li>
+<li>Jika <em>Target</em> dicentang dan diisi <code>9 H</code>: Target TL <samp>99,000 TL</samp>, Kurang TL <samp>2,750 TL</samp>, Time (approx.) <samp>0 Hours 15 Minutes 0 Seconds</samp></li>
 </ul>
 <p><strong>Note:</strong></p>
 <ul>
@@ -333,14 +337,14 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <div id="form-agris">
 <fieldset>
 <legend>Input</legend>
-<p><label for="a-total">Total TL:</label> <input type="text" inputmode="decimal" id="a-total" name="total" value="110,000"></p>
+<p><label for="a-total">Total TL:</label> <input type="text" inputmode="decimal" id="a-total" name="total" value="110,250"></p>
 <fieldset>
 <legend>Patokan Agris</legend>
 <p><label for="a-rate">TL/hr dengan Agris (note):</label> <input type="text" inputmode="decimal" id="a-rate" name="rate" value="19,000"></p>
 <p><label for="a-cost">Agris yang digunakan per jam (note):</label> <input type="text" inputmode="decimal" id="a-cost" name="cost" value="32,000"></p>
 </fieldset>
 <p><label for="a-normal">TL/hr tanpa Agris (note):</label> <input type="text" inputmode="decimal" id="a-normal" name="normal" value="11,000"></p>
-<p><label for="a-current">Agris yang digunakan selama shift:</label> <input type="text" inputmode="decimal" id="a-current" name="current" value="55,000"></p>
+<p><label for="a-current">Agris yang digunakan selama shift:</label> <input type="text" inputmode="decimal" id="a-current" name="current" value="56,000"></p>
 <p><label><input type="checkbox" id="a-drop-on" name="drop-on" aria-controls="a-drop"> 100% Drop Amount (Blessing of Old Moon Scroll, [Event] Golden Blessing of Agris):</label> <input type="text" inputmode="decimal" id="a-drop" name="drop" value="1" disabled aria-label="Jumlah item 100% Drop Amount yang digunakan, masing-masing 1 jam"></p>
 <p><label><input type="checkbox" id="a-target-on" name="target-on" aria-controls="a-target"> Target (opsional):</label> <input type="text" id="a-target" name="target" value="9 H" disabled aria-label="Target (format H dan M)"></p>
 <p><button type="button" id="reset-agris">Reset</button> <button type="button" id="clear-agris">Clear</button></p>
@@ -369,16 +373,16 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </div>
 <p><strong>Contoh:</strong></p>
 <ul>
-<li>Total TL selama shift: <code>110,000</code></li>
+<li>Total TL selama shift: <code>110,250</code></li>
 <li><em>Note dari TL per jam pake Agris: <code>19,000</code></em></li>
 <li><em>Note dari TL per jam berapa Agris: <code>32,000</code></em></li>
 <li><em>Note dari TL per jam tanpa Agris: <code>11,000</code></em></li>
-<li>Agris yang digunakan selama shift: <code>55,000</code></li>
+<li>Agris yang digunakan selama shift: <code>56,000</code></li>
 <li>Total Time: <samp>8 Hours 45 Minutes 0 Seconds</samp></li>
-<li>Time with Agris: <samp>1 Hours 43 Minutes 7 Seconds</samp></li>
-<li>Time without Agris: <samp>7 Hours 1 Minutes 52 Seconds</samp></li>
-<li>Jika <em>Target</em> dicentang dan diisi <code>9 H</code>: Target TL <samp>112,750 TL</samp>, Kurang TL <samp>2,750 TL</samp>, Time (approx.) <samp>0 Hours 15 Minutes 0 Seconds</samp></li>
-<li>Jika <em>100% Drop Amount</em> dicentang (<code>digunakan 1x</code>): Total Time: <samp>8 Hours 1 Minutes 21 Seconds</samp>, Time with Agris: <samp>2 Hours 43 Minutes 7 Seconds</samp>, Time without Agris: <samp>5 Hours 18 Minutes 14 Seconds</samp></li>
+<li>Time with Agris: <samp>1 Hours 45 Minutes 0 Seconds</samp></li>
+<li>Time without Agris: <samp>7 Hours 0 Minutes 0 Seconds</samp></li>
+<li>Jika <em>Target</em> dicentang dan diisi <code>9 H</code>: Target TL <samp>113,000 TL</samp>, Kurang TL <samp>2,750 TL</samp>, Time (approx.) <samp>0 Hours 15 Minutes 0 Seconds</samp></li>
+<li>Jika <em>100% Drop Amount</em> dicentang (<code>digunakan 1x</code>): Total Time: <samp>8 Hours 1 Minutes 21 Seconds</samp>, Time with Agris: <samp>2 Hours 45 Minutes 0 Seconds</samp>, Time without Agris: <samp>5 Hours 16 Minutes 21 Seconds</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
@@ -452,16 +456,16 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <div id="form-total">
 <fieldset>
 <legend>Input</legend>
-<p><label for="t-prev">Total progress sebelumnya:</label> <input type="text" id="t-prev" name="prev" value="60 H 41 M"></p>
+<p><label for="t-prev">Total progress sebelumnya:</label> <input type="text" id="t-prev" name="prev" value="52 H 38 M"></p>
 <p><label for="t-now">Progress saat ini:</label> <input type="text" id="t-now" name="now" value="8 H 45 M"></p>
 <p><button type="button" id="reset-total">Reset</button> <button type="button" id="clear-total">Clear</button></p>
 </fieldset>
 <p><label for="t-out">Total Hours:</label> <textarea id="t-out" name="total-hours" rows="1" cols="40" readonly></textarea></p>
 <p><strong>Contoh:</strong></p>
 <ul>
-<li>Total progress sebelumnya adalah <code>60 H 41 M</code></li>
+<li>Total progress sebelumnya adalah <code>52 H 38 M</code></li>
 <li>Progress sekarang: <code>8 H 45 M</code></li>
-<li>Total Hours: <samp>69 H 26 M</samp></li>
+<li>Total Hours: <samp>61 H 23 M</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
@@ -485,7 +489,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <div id="form-buff">
 <fieldset>
 <legend>Input</legend>
-<p><label for="b-shift">Durasi shift:</label> <input type="text" id="b-shift" name="shift" value="8h"></p>
+<p><label for="b-shift">Durasi shift:</label> <input type="text" id="b-shift" name="shift" value="6h"></p>
 <p><label for="b-duration">Durasi buff:</label> <input type="text" id="b-duration" name="duration" value="15m"></p>
 <p><label for="b-cooldown">Buff cooldown:</label> <input type="text" id="b-cooldown" name="cooldown" value="10s"></p>
 <p><label for="b-price">Harga per buff (opsional):</label> <input type="text" id="b-price" name="price" value="27.5m"></p>
@@ -503,11 +507,11 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </ul>
 <p><strong>Contoh:</strong></p>
 <ul>
-<li>Durasi shift: <code>8h</code>, Durasi buff: <code>15m</code>, Buff cooldown: <code>10s</code>, Harga per buff: <code>27.5m</code></li>
-<li>Shift: <samp>8h</samp></li>
+<li>Durasi shift: <code>6h</code>, Durasi buff: <code>15m</code>, Buff cooldown: <code>10s</code>, Harga per buff: <code>27.5m</code></li>
+<li>Shift: <samp>6h</samp></li>
 <li>Buff: <samp>15m duration + 10s cooldown (one buff covers 15m 10s)</samp></li>
-<li>Total Buff: <samp>32 buffs</samp></li>
-<li>Harga: <samp>32 x 27,500,000 = 880,000,000 silver</samp></li>
+<li>Total Buff: <samp>24 buffs</samp></li>
+<li>Harga: <samp>24 x 27,500,000 = 660,000,000 silver</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
@@ -539,7 +543,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <div id="form-tax">
 <fieldset>
 <legend>Input</legend>
-<p><label for="d-price">Price:</label> <input type="text" id="d-price" name="price" value="5m"></p>
+<p><label for="d-price">Price:</label> <input type="text" id="d-price" name="price" value="1.5b"></p>
 <p><label for="d-options">Options (opsional):</label> <input type="text" id="d-options" name="options" value="vp ring 4500"></p>
 <p><button type="button" id="reset-tax">Reset</button> <button type="button" id="clear-tax">Clear</button></p>
 </fieldset>
@@ -582,15 +586,15 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <ul>
 <li>Price: <code>100m</code>, Options dikosongkan akan menampilkan hasil dengan Value Pack</li>
 <li>Price: <code>1.5b</code>, Options: <code>vp</code> menampilkan Value Pack saja</li>
-<li>Price: <code>5m</code>, Options: <code>vp ring 4500</code>, poin 4500 menjadi tier +1.0%</li>
+<li>Price: <code>1.5b</code>, Options: <code>vp ring 4500</code>, poin 4500 menjadi tier +1.0%</li>
 <li>Price: <code>100m</code>, Options: <code>vp ring fame3</code> menampilkan semua bonus lewat tier</li>
-<li>Sale price: <samp>5,000,000</samp></li>
-<li>Tax (35%): <samp>-1,750,000</samp></li>
-<li>Base profit (65%): <samp>3,250,000</samp></li>
-<li>Value Pack (+30%): <samp>+975,000</samp></li>
-<li>Ring/Pass (+5%): <samp>+162,500</samp></li>
-<li>Family Fame (4,500 pts, +1.0%): <samp>+32,500</samp></li>
-<li>You receive: <samp>4,420,000 (88.40%)</samp></li>
+<li>Sale price: <samp>1,500,000,000</samp></li>
+<li>Tax (35%): <samp>-525,000,000</samp></li>
+<li>Base profit (65%): <samp>975,000,000</samp></li>
+<li>Value Pack (+30%): <samp>+292,500,000</samp></li>
+<li>Ring/Pass (+5%): <samp>+48,750,000</samp></li>
+<li>Family Fame (4,500 pts, +1.0%): <samp>+9,750,000</samp></li>
+<li>You receive: <samp>1,326,000,000 (88.40%)</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
@@ -640,7 +644,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <fieldset>
 <legend>Input</legend>
 <p><label for="tl-start">TL awal:</label> <input type="text" inputmode="decimal" id="tl-start" name="start" value="325,000"></p>
-<p><label for="tl-end">TL akhir:</label> <input type="text" inputmode="decimal" id="tl-end" name="end" value="410,000"></p>
+<p><label for="tl-end">TL akhir:</label> <input type="text" inputmode="decimal" id="tl-end" name="end" value="421,250"></p>
 <fieldset>
 <legend>Harga TL (opsional)</legend>
 <p><label><input type="checkbox" id="tl-spot-on" name="tl-spot-on" aria-controls="tl-spot"> Spot:</label>
@@ -673,12 +677,12 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <p><strong>Contoh:</strong></p>
 <ul>
 <li>TL awal: <code>325,000</code></li>
-<li>TL akhir: <code>410,000</code></li>
+<li>TL akhir: <code>421,250</code></li>
 <li>Spot (dicentang): <code>Magaia: 181,042</code></li>
-<li>Total perolehan TL: <samp>85,000</samp></li>
+<li>Total perolehan TL: <samp>96,250</samp></li>
 <li>Harga TL: <samp>181,042 silver</samp></li>
-<li>Harga TL seluruhnya: <samp>15,388,570,000 silver (15.39 B)</samp></li>
-<li>Jika Spot tidak dicentang, hanya Total perolehan TL: <samp>85,000</samp></li>
+<li>Harga TL seluruhnya: <samp>17,425,292,500 silver (17.43 B)</samp></li>
+<li>Jika Spot tidak dicentang, hanya Total perolehan TL: <samp>96,250</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
@@ -934,6 +938,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <p><label for="au-start">Agris awal:</label> <input type="text" inputmode="decimal" id="au-start" name="start" value="85,000"></p>
 <p><label for="au-end">Agris akhir:</label> <input type="text" inputmode="decimal" id="au-end" name="end" value="17,500"></p>
 <p><label><input type="checkbox" id="au-reset" name="reset" aria-controls="au-before"> Agris sebelum reset:</label> <input type="text" inputmode="decimal" id="au-before" name="before" value="60,000" disabled aria-label="Agris sebelum reset"></p>
+<p><input type="checkbox" id="au-event" name="event" disabled> <label for="au-event">[Event] Double Agris Fever</label></p>
 <p><button type="button" id="reset-used">Reset</button> <button type="button" id="clear-used">Clear</button></p>
 </fieldset>
 <p><label for="au-out">Agris yang digunakan:</label> <textarea id="au-out" name="agris-used" rows="1" cols="40" readonly></textarea></p>
@@ -944,9 +949,10 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li><em>Agris akhir</em> adalah Agris yang tersisa setelah selesai grinding</li>
 <li>Agris yang digunakan didapat dari total agris dikurangi agris akhir</li>
 <li class="red">Agris reset akan menambah <em>20,000</em> Agris per hari (pukul 06:00 UTC), tetapi Agris tidak bisa melebihi batas maksimal <em>100,000</em></li>
-<li class="red">Pengisian Agris sebelum reset; jika reset terjadi di awal shift, isi sama dengan agris awal. Jika reset terjadi di tengah shift setelah sebagian Agris terpakai, isi dengan sisa Agris saat itu. Kolom ini hanya aktif jika Agris reset dicentang</li>
+<li class="red">Agris sebelum reset; jika reset terjadi di awal shift, isi sama dengan agris awal. Jika reset terjadi di tengah shift setelah sebagian Agris terpakai, isi dengan sisa Agris saat itu. Kolom ini hanya aktif jika Agris reset dicentang</li>
 <li>Agris sebelum reset tidak boleh lebih besar dari agris awal dan tidak boleh lebih dari <em>100,000</em></li>
-<li>Jika agris akhir lebih besar dari total agris yang tersedia, hasilnya akan menampilkan error</li>
+<li><em>[Event] Double Agris Fever</em>: hanya aktif jika Agris reset dicentang. Saat event, Agris yang masuk dari reset menjadi <em>40,000</em> (20,000 normal ditambah 20,000 event)
+<li>Jika agris akhir lebih besar dari total agris yang ada, hasilnya akan menampilkan error</li>
 </ul>
 <p><strong>Contoh:</strong></p>
 <ul>
@@ -954,10 +960,11 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li>Agris akhir: <code>17,500</code></li>
 <li>Tanpa reset, Agris yang digunakan: <samp>67,500</samp></li>
 <li>Reset dicentang; Agris sebelum reset <code>60,000</code> (reset di tengah shift): yang masuk penuh 20,000, Agris yang digunakan: <samp>87,500</samp></li>
+<li>Reset dan <em>[Event] Double Agris Fever</em> dicentang; Agris sebelum reset <code>60,000</code>: yang masuk 40,000, Agris yang digunakan: <samp>107,500</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
-<p><label for="au-s1">Agris dari reset: yang lebih kecil antara <code>20,000</code> dan <code>100,000</code> dikurangi agris sebelum reset <strong>(jika dicentang)</strong></label></p>
+<p><label for="au-s1">Agris dari reset: yang lebih kecil antara <code>20,000</code> (<code>40,000</code> jika Event dicentang) dan <code>100,000</code> dikurangi agris sebelum reset <strong>(jika dicentang)</strong></label></p>
 <p><textarea id="au-s1" name="au-s1" rows="1" cols="50" readonly></textarea></p>
 <p><label for="au-s2">Agris awal ditambah agris dari reset <strong>(total agris)</strong></label></p>
 <p><textarea id="au-s2" name="au-s2" rows="1" cols="50" readonly></textarea></p>
@@ -1221,13 +1228,18 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li><code>/</code> bagi (boleh juga <code>÷</code>)</li>
 <li><code>^</code> pangkat (boleh juga <code>**</code>), contoh <code>2^3</code> = 8</li>
 <li><code>%</code> persen, contoh <code>15%</code> = 0.15</li>
+<li><code>mod</code> sisa bagi, contoh <code>10 mod 3</code> = 1. Tanda <code>%</code> yang langsung diikuti angka, kurung, atau fungsi juga dibaca sisa bagi, contoh <code>10 % 3</code> = 1</li>
+<li><code>!</code> faktorial untuk bilangan bulat 0 sampai 170, contoh <code>5!</code> = 120</li>
 <li><code>( )</code> kurung</li>
 </ul>
 </li>
-<li>Urutan perhitungan: kurung dulu, lalu <code>%</code> dan <code>^</code>, lalu <code>*</code> dan <code>/</code>, terakhir <code>+</code> dan <code>-</code></li>
+<li>Urutan perhitungan: kurung dulu, lalu <code>%</code> persen dan <code>!</code>, lalu <code>^</code>, lalu <code>*</code>, <code>/</code>, <code>mod</code>, dan perkalian tanpa tanda, terakhir <code>+</code> dan <code>-</code></li>
 <li>Satuan ditulis langsung setelah angka tanpa spasi: <code>k</code> (ribu), <code>m</code> (juta), <code>b</code> (miliar), <code>t</code> (triliun), contoh <code>500k</code>, <code>1.5m</code>, <code>2b</code></li>
 <li>Angka memakai titik dianggap sebagai desimal (<code>12.5</code>). Koma dengan tepat 3 angka di belakangnya dianggap pemisah ribuan, jadi <code>1,000,000</code> sama dengan <code>1000000</code>. Notasi ilmiah juga bisa, misal <code>1e3</code> = 1000</li>
 <li>Untuk JavaScript, ditulis dengan kurung (awalan <code>Math.</code> juga bisa): <code>abs</code>, <code>sqrt</code>, <code>cbrt</code>, <code>pow</code>, <code>exp</code>, <code>expm1</code>, <code>log</code>, <code>log2</code>, <code>log10</code>, <code>log1p</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>atan2</code>, <code>sinh</code>, <code>cosh</code>, <code>tanh</code>, <code>asinh</code>, <code>acosh</code>, <code>atanh</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>trunc</code>, <code>sign</code>, <code>min</code>, <code>max</code>, <code>hypot</code>, <code>fround</code>, <code>clz32</code>, <code>imul</code>, <code>random</code>. Sudut untuk <code>sin</code>, <code>cos</code>, <code>tan</code> memakai radian</li>
+<li>Fungsi tambahan: <code>sind</code>, <code>cosd</code>, <code>tand</code>, <code>asind</code>, <code>acosd</code>, <code>atand</code> (sudut dalam derajat), <code>deg</code> (radian ke derajat), <code>rad</code> (derajat ke radian), dan <code>fact</code> (faktorial)</li>
+<li>Perkalian boleh tanpa tanda untuk kurung, fungsi, dan konstanta, contoh <code>2pi</code>, <code>3(4+5)</code>, <code>2sqrt(16)</code>. Angka biasa tidak bisa disambung, jadi <code>2 3</code> error</li>
+<li><code>ans</code> adalah hasil terakhir yang disimpan. Tekan <strong>Enter</strong> di kolom Input untuk menyimpan hasil saat ini, lalu pakai <code>ans</code> di perhitungan berikutnya, contoh <code>ans * 2</code>. Nilai awal <code>ans</code> adalah <code>0</code></li>
 <li>Konstanta: <code>pi</code>, <code>e</code>, <code>ln2</code>, <code>ln10</code>, <code>log2e</code>, <code>log10e</code>, <code>sqrt2</code>, <code>sqrt1_2</code></li>
 <li class="red">Pemisah argumen: <code>;</code> atau koma, misal <code>max(5; 10)</code>. Hati-hati, <code>max(1,500)</code> tanpa spasi dibaca <code>1,500</code> (seribu lima ratus), jadi pakai <code>;</code> atau beri spasi setelah koma</li>
 <li class="red"><code>%</code> hanya membagi angka di depannya dengan 100. Untuk menambah persen tulis lengkap: <code>200 + 200 * 10%</code> = 220, bukan <code>200 + 10%</code> yang hasilnya 200.1</li>
@@ -1235,6 +1247,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li>Jika salah tulis, Result otomatis menampilkan <em>error message</em>, misalnya kurung kurang, karakter tidak dikenal, atau tidak bisa dibagi nol</li>
 <li>Contoh: <code>1.5b * 65%</code> hasilnya <samp>975,000,000 (975 M)</samp>, <code>(5m + 250k) * 2</code> hasilnya <samp>10,500,000 (10.5 M)</samp>, <code>100 / 8</code> hasilnya <samp>12.5</samp></li>
 <li>Contoh fungsi: <code>sqrt(144)</code> hasilnya <samp>12</samp>, <code>max(5m; 250k * 30)</code> hasilnya <samp>7,500,000 (7.5 M)</samp>, <code>round(100 / 3)</code> hasilnya <samp>33</samp>, <code>hypot(3; 4)</code> hasilnya <samp>5</samp></li>
+<li>Contoh lain: <code>10 mod 3</code> hasilnya <samp>1</samp>, <code>5!</code> hasilnya <samp>120</samp>, <code>sind(30)</code> hasilnya <samp>0.5</samp>, <code>2pi</code> hasilnya <samp>6.2831853072</samp>, <code>2(3+4)</code> hasilnya <samp>14</samp></li>
 </ul>
 <p><strong>Notepad</strong></p>
 <ul>
@@ -1245,7 +1258,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li>Upload image <em>Pilih File</em> atau <em>Choose File</em>, button <em>Paste dari clipboard</em>, atau tekan <code>Ctrl+V</code> saat berada di tab Pilot</li>
 <li>Ukuran maksimal <em>10 MB</em> per image dan maksimal <em>100</em> image</li>
 <li>Image disimpan di browser (tidak diupload ke server)</li>
-<li>Klik image untuk membuka gambar di ukuran penuh</li>
+<li>Klik image untuk memperbesar gambar</li>
 <li class="red">Jika tombol <em>Paste dari clipboard</em> tidak bisa, pakai <code>Ctrl+V</code></li>
 </ul>
 </section>
@@ -1272,12 +1285,18 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </dialog>
 
 <!-- Import/Export dialog -->
-<dialog id="data-dialog" aria-labelledby="data-title">
+<dialog id="data-dialog" aria-labelledby="data-title" autofocus tabindex="-1">
 <h2 id="data-title">Import/Export</h2>
 <p><select id="data-pilot" name="pilot" aria-label="Pilot (opsional, untuk nama file Export)"><option value="" selected>Pilot (opsional): tidak dipilih</option></select></p>
 <p><button type="button" id="data-import">Import</button> <button type="button" id="data-export">Export</button></p>
 <p id="data-msg" role="status"></p>
 <input type="file" id="data-file" accept="application/json,.json" hidden>
+</dialog>
+
+<!-- Image dialog -->
+<dialog id="image-dialog" aria-label="Gambar" autofocus tabindex="-1">
+<img id="image-dialog-img" alt="">
+<p><button type="button" id="image-dialog-close">Tutup</button></p>
 </dialog>
 
 <script>
@@ -1412,7 +1431,6 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     if (!inside) closePurge();
   });
   var purgeAll = function (prefix) {
-    if (!window.confirm("Yakin? Semua tab dan semua gambar akan di-" + prefix + ".")) return;
     Array.prototype.forEach.call(document.querySelectorAll('main button[id^="' + prefix + '-"]'), function (b) {
       b.click();
     });
@@ -2452,7 +2470,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
         });
       }
     } catch (e) {}
-    return [{ n: "", p: "", q: "1" }];
+    return [{ n: "", p: "", q: "" }];
   };
 
   var cpAddRow = function (r) {
@@ -2477,18 +2495,18 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       }
       return inp;
     };
-    var name = field("n", "Nama item", r.n, "nama item");
+    var name = field("n", "Nama item", r.n, "Silent Fragment of Origin");
     name.maxLength = 60;
-    var qty = field("q", "Qty item", r.q, "1");
+    var qty = field("q", "Qty item", r.q, "2");
     qty.setAttribute("inputmode", "numeric");
     var del = document.createElement("button");
     del.type = "button";
     del.textContent = "Hapus";
     del.setAttribute("aria-label", "Hapus item " + i);
     cell(name);
-    cell(field("p", "Harga item", r.p, "contoh 450m"));
+    cell(field("p", "Harga item", r.p, "65m"));
     cell(qty);
-    cell(field("sub", "Subtotal item", "", "result", true));
+    cell(field("sub", "Subtotal item", "", "130,000,000", true));
     cell(del);
     cpBody.appendChild(tr);
   };
@@ -2561,7 +2579,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     var btn = ev.target.closest ? ev.target.closest("button") : null;
     if (!btn) return;
     var data = cpData();
-    if (data.length <= 1) data = [{ n: "", p: "", q: "1" }];
+    if (data.length <= 1) data = [{ n: "", p: "", q: "" }];
     else data.splice(btn.closest("tr").sectionRowIndex, 1);
     cpBuild(data);
     cpSave();
@@ -2570,13 +2588,13 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   });
   document.getElementById("cp-item-add").addEventListener("click", function () {
     if (cpBody.rows.length >= CP_MAX_ITEMS) return;
-    cpAddRow({ n: "", p: "", q: "1" });
+    cpAddRow({ n: "", p: "", q: "" });
     cpSave();
     calcCompen();
     fitAll();
   });
   var cpResetRows = function () {
-    cpBuild([{ n: "", p: "", q: "1" }]);
+    cpBuild([{ n: "", p: "", q: "" }]);
     try { localStorage.removeItem(CP_KEY); } catch (e) {}
   };
   document.getElementById("reset-compen").addEventListener("click", cpResetRows);
@@ -2760,6 +2778,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 
   /* 10. Agris yang Digunakan */
   var AGRIS_RESET = 20000;
+  var AGRIS_EVENT = 20000;
   var AGRIS_MAX = 100000;
 
   var calcAgrisUsed = function () {
@@ -2794,11 +2813,12 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       return;
     }
 
-    var gain = reset ? Math.min(AGRIS_RESET, AGRIS_MAX - before) : 0;
+    var perReset = AGRIS_RESET + (reset && document.getElementById("au-event").checked ? AGRIS_EVENT : 0);
+    var gain = reset ? Math.min(perReset, AGRIS_MAX - before) : 0;
     var total = start + gain;
     var used = total - end;
 
-    put("au-s1", reset ? "min(" + AGRIS_RESET + ", " + AGRIS_MAX + " − " + before + ") = " + gain : null);
+    put("au-s1", reset ? "min(" + perReset + ", " + AGRIS_MAX + " − " + before + ") = " + gain : null);
     put("au-s2", reset ? start + " + " + gain + " = " + total : String(total));
 
     if (used < 0) {
@@ -2924,12 +2944,13 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
         var isInput = r.mode === f[0];
         el.readOnly = !isInput;
         el.classList.toggle("result", !isInput);
-        el.placeholder = isInput ? "isi " + f[1] : "result";
+        el.placeholder = f[0] === "kpi" ? "88.43" : "75.76";
         el.setAttribute("aria-label", f[1] + " baris " + (i + 1) + (isInput ? " (input)" : " (hasil)"));
         if (!isInput) el.value = o[f[0]] === null ? "" : o[f[0]].toFixed(2);
         else if (document.activeElement !== el) el.value = r[f[0]];
       });
       tr.querySelector('input[data-f="tier"]').value = o.tier;
+      tr.querySelector('input[data-f="tier"]').placeholder = "Tier 0";
     });
     kpiStepsEl.textContent = "";
     res.forEach(function (o, i) {
@@ -3657,6 +3678,30 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     if (t === "function" || t === "number") CALC_MATH[k.toLowerCase()] = k;
   });
 
+  /* Tambahan di luar Math: faktorial, derajat, ans */
+  var calcFact = function (n) {
+    if (!(n >= 0) || Math.floor(n) !== n) throw new Error("Faktorial hanya untuk bilangan bulat ≥ 0");
+    if (n > 170) throw new Error("Faktorial terlalu besar (maks 170)");
+    var r = 1;
+    for (var k = 2; k <= n; k++) r *= k;
+    return r;
+  };
+  var CALC_DEG = Math.PI / 180;
+  var calcClean = function (r) { return Math.abs(r) < 1e-12 ? 0 : r; };
+  var CALC_EXTRA = {
+    sind: function (x) { return calcClean(Math.sin(x * CALC_DEG)); },
+    cosd: function (x) { return calcClean(Math.cos(x * CALC_DEG)); },
+    tand: function (x) { return Math.tan(x * CALC_DEG); },
+    asind: function (x) { return Math.asin(x) / CALC_DEG; },
+    acosd: function (x) { return Math.acos(x) / CALC_DEG; },
+    atand: function (x) { return Math.atan(x) / CALC_DEG; },
+    deg: function (x) { return x / CALC_DEG; },
+    rad: function (x) { return x * CALC_DEG; },
+    fact: calcFact
+  };
+  var calcAns = 0;
+  var calcLast = null;
+
   var calcEval = function (text) {
     var src = text.toLowerCase().replace(/×/g, "*").replace(/÷/g, "/");
     var tokens = [];
@@ -3665,17 +3710,24 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       var ch = src.charAt(i);
       if (/\s/.test(ch)) { i++; continue; }
       var rest = src.slice(i);
-      var m = /^(\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d*)?|\d+\.?\d*|\.\d+)(?:e([+-]?\d+))?([kmbt])?/.exec(rest);
+      var m = /^(\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d*)?|\d+\.?\d*|\.\d+)(?:e([+-]?\d+))?(?:([kmbt])(?![a-z_]))?/.exec(rest);
       if (m) {
-        var after = src.charAt(i + m[0].length);
-        if (/[a-wyz_]/.test(after)) throw new Error("Satuan tidak dikenal: '" + after + "'");
         var num = Number(m[1].replace(/,/g, "") + (m[2] !== undefined ? "e" + m[2] : ""));
-        tokens.push({ n: num * (m[3] ? CALC_SUFFIX[m[3]] : 1) });
+        tokens.push({ n: num * (m[3] ? CALC_SUFFIX[m[3]] : 1), lit: true });
         i += m[0].length;
       } else if (/[a-z_]/.test(ch)) {
         var w = /^[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?/.exec(rest)[0];
         var key = w.indexOf("math.") === 0 ? w.slice(5) : w;
-        if (Object.prototype.hasOwnProperty.call(CALC_MATH, key)) {
+        if (w === "ans") {
+          tokens.push({ n: calcAns });
+          i += w.length;
+        } else if (w === "mod") {
+          tokens.push({ o: "mod" });
+          i += w.length;
+        } else if (Object.prototype.hasOwnProperty.call(CALC_EXTRA, key)) {
+          tokens.push({ f: CALC_EXTRA[key], name: key });
+          i += w.length;
+        } else if (Object.prototype.hasOwnProperty.call(CALC_MATH, key)) {
           var real = CALC_MATH[key];
           if (typeof Math[real] === "function") tokens.push({ f: Math[real], name: real });
           else tokens.push({ n: Math[real] });
@@ -3692,7 +3744,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       } else if (ch === "," || ch === ";") {
         tokens.push({ o: "," });
         i++;
-      } else if ("+-*/^()%".indexOf(ch) !== -1) {
+      } else if ("+-*/^()%!".indexOf(ch) !== -1) {
         tokens.push({ o: ch });
         i++;
       } else {
@@ -3729,9 +3781,19 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       }
       throw new Error("Operasi tidak valid dekat '" + t.o + "'");
     };
+    var startsOperand = function (t) { return !!t && (t.n !== undefined || !!t.f || t.o === "("); };
+    var isMod = function () { return isOp("%") && startsOperand(tokens[pos + 1]); };
+    var implicit = function () {
+      var t = tokens[pos];
+      return !!t && (t.f !== undefined || t.o === "(" || (t.n !== undefined && !t.lit));
+    };
     postfix = function () {
       var v = primary();
-      while (isOp("%")) { pos++; v = v / 100; }
+      for (;;) {
+        if (isOp("%") && !isMod()) { pos++; v = v / 100; }
+        else if (isOp("!")) { pos++; v = calcFact(v); }
+        else break;
+      }
       return v;
     };
     power = function () {
@@ -3746,13 +3808,14 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     };
     term = function () {
       var v = unary();
-      while (isOp("*") || isOp("/")) {
-        var o = tokens[pos++].o;
+      while (isOp("*") || isOp("/") || isOp("mod") || isMod() || implicit()) {
+        var o = "*";
+        if (isOp("*") || isOp("/") || isOp("mod") || isOp("%")) o = tokens[pos++].o;
         var r = unary();
         if (o === "*") v *= r;
         else {
           if (r === 0) throw new Error("Tidak bisa dibagi nol");
-          v /= r;
+          v = o === "/" ? v / r : v % r;
         }
       }
       return v;
@@ -3793,15 +3856,22 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   var calcCalculator = function () {
     var out = document.getElementById("pc-out");
     var text = document.getElementById("pc-in").value;
+    calcLast = null;
     if (!text.trim()) { out.value = ""; return; }
     try {
       var r = calcEval(text);
       if (!isFinite(r)) throw new Error("Hasil tidak valid (terlalu besar atau bukan angka)");
       out.value = calcFormat(r);
+      calcLast = r;
     } catch (e) {
       out.value = e.message;
     }
   };
+
+  /* Enter di Input: simpan hasil sebagai ans */
+  document.getElementById("pc-in").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && calcLast !== null) calcAns = calcLast;
+  });
 
   /* Pilot: Notepad */
   document.getElementById("pn-note").addEventListener("input", function () { fit(this); });
@@ -3881,8 +3951,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
         var fig = document.createElement("figure");
         var link = document.createElement("a");
         link.href = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        link.setAttribute("data-view", "1");
+        link.setAttribute("data-name", r.name);
         var img = document.createElement("img");
         img.src = url;
         img.alt = r.name;
@@ -3992,6 +4062,31 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     }).catch(imgFail);
   });
 
+  /* Perbesar image */
+  var imgDlg = document.getElementById("image-dialog");
+  var imgDlgImg = document.getElementById("image-dialog-img");
+  var closeImgDlg = function () {
+    if (typeof imgDlg.close === "function") imgDlg.close();
+    else imgDlg.removeAttribute("open");
+  };
+  imgList.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[data-view]") : null;
+    if (!a) return;
+    ev.preventDefault();
+    imgDlgImg.src = a.href;
+    imgDlgImg.alt = a.getAttribute("data-name") || "";
+    if (typeof imgDlg.showModal === "function") imgDlg.showModal();
+    else imgDlg.setAttribute("open", "");
+  });
+  document.getElementById("image-dialog-close").addEventListener("click", closeImgDlg);
+  imgDlg.addEventListener("click", function (ev) {
+    if (ev.target !== imgDlg) return;
+    var r = imgDlg.getBoundingClientRect();
+    var inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+    if (!inside) closeImgDlg();
+  });
+  imgDlg.addEventListener("close", function () { imgDlgImg.removeAttribute("src"); });
+
   /* Hapus semua gambar */
   document.getElementById("pi-delete-all").addEventListener("click", function () {
     if (!imgList.querySelector("figure")) return;
@@ -4068,6 +4163,9 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       var target = document.getElementById(cb.getAttribute("aria-controls"));
       if (target) target.disabled = !cb.checked;
     });
+
+    /* Agris yang Digunakan: Event aktif hanya jika Agris reset dicentang */
+    document.getElementById("au-event").disabled = !document.getElementById("au-reset").checked;
 
     /* Hourly tanpa Agris: item dan patokan Agris aktif jika 100% Drop Amount dicentang */
     var hdOn = document.getElementById("h-drop-on").checked;
