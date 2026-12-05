@@ -135,7 +135,7 @@ dialog {
 dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 #image-dialog { width: min(60rem, calc(100% - 2rem)); text-align: center; }
 #image-dialog:focus { outline: none; }
-#image-dialog img { margin-inline: auto; width: auto; max-width: 100%; max-height: calc(100vh - 9rem); object-fit: contain; }
+#image-dialog img { margin-inline: auto; width: auto; max-width: 100%; max-height: calc(100vh - 5rem); object-fit: contain; }
 #data-dialog:focus { outline: none; }
 #data-msg:empty { display: none; }
 dialog ul {list-style: none; padding-left: 0; }
@@ -937,6 +937,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <legend>Input</legend>
 <p><label for="au-start">Agris awal:</label> <input type="text" inputmode="decimal" id="au-start" name="start" value="85,000"></p>
 <p><label for="au-end">Agris akhir:</label> <input type="text" inputmode="decimal" id="au-end" name="end" value="17,500"></p>
+<p><label for="au-max">Maks Agris:</label> <input type="text" inputmode="decimal" id="au-max" name="max" value="100,000"></p>
 <p><label><input type="checkbox" id="au-reset" name="reset" aria-controls="au-before"> Agris sebelum reset:</label> <input type="text" inputmode="decimal" id="au-before" name="before" value="60,000" disabled aria-label="Agris sebelum reset"></p>
 <p><input type="checkbox" id="au-event" name="event" disabled> <label for="au-event">[Event] Double Agris Fever</label></p>
 <p><button type="button" id="reset-used">Reset</button> <button type="button" id="clear-used">Clear</button></p>
@@ -947,12 +948,13 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li>Agris yang Digunakan; fungsinya untuk mengetahui berapa Agris yang digunakan selama shift</li>
 <li><em>Agris awal</em> adalah Agris yang ada di awal shift</li>
 <li><em>Agris akhir</em> adalah Agris yang tersisa setelah selesai grinding</li>
-<li>Agris yang digunakan didapat dari total agris dikurangi agris akhir</li>
-<li class="red">Agris reset akan menambah <em>20,000</em> Agris per hari (pukul 06:00 UTC), tetapi Agris tidak bisa melebihi batas maksimal <em>100,000</em></li>
-<li class="red">Agris sebelum reset; jika reset terjadi di awal shift, isi sama dengan agris awal. Jika reset terjadi di tengah shift setelah sebagian Agris terpakai, isi dengan sisa Agris saat itu. Kolom ini hanya aktif jika Agris reset dicentang</li>
-<li>Agris sebelum reset tidak boleh lebih besar dari agris awal dan tidak boleh lebih dari <em>100,000</em></li>
-<li><em>[Event] Double Agris Fever</em>: hanya aktif jika Agris reset dicentang. Saat event, Agris yang masuk dari reset menjadi <em>40,000</em> (20,000 normal ditambah 20,000 event)
-<li>Jika agris akhir lebih besar dari total agris yang ada, hasilnya akan menampilkan error</li>
+<li>Agris yang digunakan didapat dari total agris dikurangi Agris akhir</li>
+<li class="red">Agris reset akan menambah <em>20,000</em> Agris per hari (pukul 06:00 UTC), tetapi Agris tidak bisa melebihi batas Maks Agris, default <em>100,000</em></li>
+<li><em>Maks Agris</em> adalah total Agris, default <code>100,000</code>. Ubah jika total Agris punya batas lain (misal <code>75,000</code>)</li>
+<li class="red">Agris sebelum reset; jika reset terjadi di awal shift, isi sama dengan Agris awal. Jika reset terjadi di tengah shift setelah sebagian Agris terpakai, isi dengan sisa Agris saat itu. Kolom ini hanya aktif jika Agris reset dicentang</li>
+<li>Agris sebelum reset tidak boleh lebih besar dari Agris awal. Agris sebelum reset dan Agris awal juga tidak boleh lebih dari <em>Maks Agris</em></li>
+<li><em>[Event] Double Agris Fever</em>: hanya aktif jika Agris reset dicentang. Saat event, Agris yang masuk dari reset menjadi <em>40,000</em> (20,000 normal ditambah 20,000 event)</li>
+<li>Jika Agris akhir lebih besar dari total Agris yang ada, hasilnya akan menampilkan error</li>
 </ul>
 <p><strong>Contoh:</strong></p>
 <ul>
@@ -961,14 +963,15 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li>Tanpa reset, Agris yang digunakan: <samp>67,500</samp></li>
 <li>Reset dicentang; Agris sebelum reset <code>60,000</code> (reset di tengah shift): yang masuk penuh 20,000, Agris yang digunakan: <samp>87,500</samp></li>
 <li>Reset dan <em>[Event] Double Agris Fever</em> dicentang; Agris sebelum reset <code>60,000</code>: yang masuk 40,000, Agris yang digunakan: <samp>107,500</samp></li>
+<li>Maks Agris <code>75,000</code>, Agris awal <code>60,000</code>, Agris akhir <code>10,000</code>, Reset dicentang; Agris sebelum reset <code>60,000</code>: yang masuk hanya 15,000 (karena maks 75,000), Agris yang digunakan: <samp>65,000</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
-<p><label for="au-s1">Agris dari reset: yang lebih kecil antara <code>20,000</code> (<code>40,000</code> jika Event dicentang) dan <code>100,000</code> dikurangi agris sebelum reset <strong>(jika dicentang)</strong></label></p>
+<p><label for="au-s1">Agris dari reset: yang lebih kecil antara <code>20,000</code> (<code>40,000</code> jika Event dicentang) dan maks Agris dikurangi Agris sebelum reset <strong>(jika dicentang)</strong></label></p>
 <p><textarea id="au-s1" name="au-s1" rows="1" cols="50" readonly></textarea></p>
-<p><label for="au-s2">Agris awal ditambah agris dari reset <strong>(total agris)</strong></label></p>
+<p><label for="au-s2">Agris awal ditambah Agris dari reset <strong>(total Agris)</strong></label></p>
 <p><textarea id="au-s2" name="au-s2" rows="1" cols="50" readonly></textarea></p>
-<p><label for="au-s3">Total agris dikurangi agris akhir <strong class="red">(agris yang digunakan)</strong></label></p>
+<p><label for="au-s3">Total Agris dikurangi Agris akhir <strong class="red">(Agris yang digunakan)</strong></label></p>
 <p><textarea id="au-s3" name="au-s3" rows="1" cols="50" readonly></textarea></p>
 </details>
 </div>
@@ -1015,11 +1018,13 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </fieldset>
 <p><strong>Note:</strong></p>
 <ul>
+<li><em>Cek KPI sendiri</em>: jika yang dibagikan hanya AVG, ubah <em>Input</em> bulan itu menjadi <em>AVG</em>, isi AVG-nya, lalu lihat KPI-nya di kolom <em>KPI</em></li>
+<li><em>Proyeksi ke depan</em>: untuk mengetahui KPI yang harus didapat agar mencapai target AVG tertentu, klik <em>Tambah bulan</em>, ubah <em>Input</em> bulan baru menjadi <em>AVG</em>, isi target AVG-nya, lalu lihat KPI yang dibutuhkan di kolom <em>KPI</em> dan tier-nya di kolom <em>Tier</em></li>
 <li>AVG adalah rata-rata KPI bulan ini dan 2 bulan sebelumnya (rata-rata 3 bulan terakhir)</li>
 <li>Kolom <em>Input</em> menentukan mana yang akan diisi, bisa: <em>KPI</em> atau <em>AVG</em></li>
 <li class="red">Pilih <em>KPI</em>: AVG dihitung dari KPI. Pilih <em>AVG</em>: KPI dihitung balik dari AVG dan KPI bulan-bulan sebelumnya</li>
 <li>Angka boleh memakai titik atau koma sebagai desimal, misal <code>75.76</code> atau <code>75,76</code>. Nama bulan dan tahun bisa diubah, format <code>June 2026</code></li>
-<li>Tier otomatis mengikuti AVG: di bawah <em>75</em> No Tier, <em>75–79.99</em> Tier 0, <em>80–89.99</em> Tier 1, <em>90–99.99</em> Tier 2, <em>100–109.99</em> Tier 3, <em>110 ke atas</em> Tier 4</li>
+<li>Tier otomatis mengikuti AVG: di bawah <em>75</em> No Tier, <em>75–79.99</em> Tier 0, <em>80–89.99</em> Tier 1, <em>90–99.99</em> Tier 2, <em>100–104.99</em> Tier 3, <em>105–109.99</em> Tier 4, <em>110 ke atas</em> Tier 5</li>
 </ul>
 <p><strong>Contoh:</strong></p>
 <ul>
@@ -1242,7 +1247,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li><code>ans</code> adalah hasil terakhir yang disimpan. Tekan <strong>Enter</strong> di kolom Input untuk menyimpan hasil saat ini, lalu pakai <code>ans</code> di perhitungan berikutnya, contoh <code>ans * 2</code>. Nilai awal <code>ans</code> adalah <code>0</code></li>
 <li>Konstanta: <code>pi</code>, <code>e</code>, <code>ln2</code>, <code>ln10</code>, <code>log2e</code>, <code>log10e</code>, <code>sqrt2</code>, <code>sqrt1_2</code></li>
 <li class="red">Pemisah argumen: <code>;</code> atau koma, misal <code>max(5; 10)</code>. Hati-hati, <code>max(1,500)</code> tanpa spasi dibaca <code>1,500</code> (seribu lima ratus), jadi pakai <code>;</code> atau beri spasi setelah koma</li>
-<li class="red"><code>%</code> hanya membagi angka di depannya dengan 100. Untuk menambah persen tulis lengkap: <code>200 + 200 * 10%</code> = 220, bukan <code>200 + 10%</code> yang hasilnya 200.1</li>
+<li class="red"><code>%</code> yang tidak diikuti angka, kurung, atau fungsi hanya membagi angka di depannya dengan 100. Untuk menambah persen tulis lengkap: <code>200 + 200 * 10%</code> = 220, bukan <code>200 + 10%</code> yang hasilnya 200.1</li>
 <li>Hasil di atas 1,000 ditampilkan: <code>K</code> ribu, <code>M</code> juta, <code>B</code> miliar, <code>T</code> triliun (dalam kurung)</li>
 <li>Jika salah tulis, Result otomatis menampilkan <em>error message</em>, misalnya kurung kurang, karakter tidak dikenal, atau tidak bisa dibagi nol</li>
 <li>Contoh: <code>1.5b * 65%</code> hasilnya <samp>975,000,000 (975 M)</samp>, <code>(5m + 250k) * 2</code> hasilnya <samp>10,500,000 (10.5 M)</samp>, <code>100 / 8</code> hasilnya <samp>12.5</samp></li>
@@ -1296,7 +1301,6 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <!-- Image dialog -->
 <dialog id="image-dialog" aria-label="Gambar" autofocus tabindex="-1">
 <img id="image-dialog-img" alt="">
-<p><button type="button" id="image-dialog-close">Tutup</button></p>
 </dialog>
 
 <script>
@@ -1434,6 +1438,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     Array.prototype.forEach.call(document.querySelectorAll('main button[id^="' + prefix + '-"]'), function (b) {
       b.click();
     });
+    /* Notepad tidak punya default, jadi Reset dan Clear sama: kosongkan */
+    if (prefix === "reset") document.getElementById("clear-note").click();
     /* Gambar Pilot tidak punya default, jadi Reset dan Clear sama: hapus semua */
     imgTx("readwrite", function (s) { s.clear(); }).then(imgRender).then(function () {
       imgSay("");
@@ -1460,6 +1466,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     dataMsg.textContent = "";
     if (typeof dataDlg.showModal === "function") dataDlg.showModal();
     else dataDlg.setAttribute("open", "");
+    dataDlg.focus();
   });
   dataDlg.addEventListener("click", function (ev) {
     if (ev.target !== dataDlg) return;
@@ -1633,7 +1640,18 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     swOut.select();
     swOut.setSelectionRange(0, swOut.value.length);
   };
-  swOut.addEventListener("click", selectSwOut);
+  var copySwOut = function () {
+    selectSwOut();
+    if (!swOut.value) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(swOut.value).catch(function () {
+        try { document.execCommand("copy"); } catch (e) {}
+      });
+    } else {
+      try { document.execCommand("copy"); } catch (e) {}
+    }
+  };
+  swOut.addEventListener("click", copySwOut);
   swOut.addEventListener("focus", selectSwOut);
 
   /* 2. Progress hourly tanpa Agris */
@@ -2779,11 +2797,11 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   /* 10. Agris yang Digunakan */
   var AGRIS_RESET = 20000;
   var AGRIS_EVENT = 20000;
-  var AGRIS_MAX = 100000;
-
   var calcAgrisUsed = function () {
     var a = readNum("au-start");
     var b = readNum("au-end");
+    var maxRaw = readNum("au-max");
+    var AGRIS_MAX = Number(maxRaw);
     var reset = document.getElementById("au-reset").checked;
     var c = reset ? readNum("au-before") : "0";
     var steps = ["au-s1", "au-s2", "au-s3"];
@@ -2800,12 +2818,22 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       return;
     }
 
+    if (maxRaw === "" ? reset : !(AGRIS_MAX > 0) || !isFinite(AGRIS_MAX)) {
+      fail("Maks Agris tidak valid");
+      return;
+    }
+    var hasMax = maxRaw !== "";
+
     var start = Number(a);
     var end = Number(b);
     var before = Number(c);
 
+    if (hasMax && start > AGRIS_MAX) {
+      fail("Agris awal tidak boleh lebih dari " + AGRIS_MAX.toLocaleString("en-US"));
+      return;
+    }
     if (reset && before > start) {
-      fail("Agris sebelum reset tidak boleh lebih besar dari agris awal");
+      fail("Agris sebelum reset tidak boleh lebih besar dari Agris awal");
       return;
     }
     if (reset && before > AGRIS_MAX) {
@@ -2822,7 +2850,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     put("au-s2", reset ? start + " + " + gain + " = " + total : String(total));
 
     if (used < 0) {
-      put("au-out", "Agris akhir lebih besar dari total agris");
+      put("au-out", "Agris akhir lebih besar dari total Agris");
       put("au-s3", null);
       return;
     }
@@ -2872,7 +2900,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   var kpiTier = function (avg) {
     if (avg === null) return "";
     var a = Math.round(avg * 100) / 100;
-    if (a >= 110) return "Tier 4";
+    if (a >= 110) return "Tier 5";
+    if (a >= 105) return "Tier 4";
     if (a >= 100) return "Tier 3";
     if (a >= 90) return "Tier 2";
     if (a >= 80) return "Tier 1";
@@ -3632,14 +3661,12 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     var storeData = readStore();
     var inputs = document.querySelectorAll("#form-laporan input, #form-laporan select, #form-laporan textarea");
     inputs.forEach(function (el) {
-      if (el.id && el.id !== "rp-import-text" && el.id !== "rp-import-log") {
-        if (el.value.trim() !== "") {
-          storeData[el.id] = el.value;
-        } else {
-          delete storeData[el.id];
-        }
-      }
+      if (!el.id || el.readOnly || el.id === "rp-import-text") return;
+      var base = el.tagName === "SELECT" ? selectDefault(el) : el.defaultValue;
+      if (el.value === base) delete storeData[el.id];
+      else storeData[el.id] = el.value;
     });
+    delete storeData["rp-out"];
     writeStore(storeData);
     fitAll();
   };
@@ -4062,7 +4089,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     }).catch(imgFail);
   });
 
-  /* Perbesar image */
+  /* Perbesar gambar */
   var imgDlg = document.getElementById("image-dialog");
   var imgDlgImg = document.getElementById("image-dialog-img");
   var closeImgDlg = function () {
@@ -4078,7 +4105,6 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     if (typeof imgDlg.showModal === "function") imgDlg.showModal();
     else imgDlg.setAttribute("open", "");
   });
-  document.getElementById("image-dialog-close").addEventListener("click", closeImgDlg);
   imgDlg.addEventListener("click", function (ev) {
     if (ev.target !== imgDlg) return;
     var r = imgDlg.getBoundingClientRect();
@@ -4190,6 +4216,10 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 
   var restoreInputs = function () {
     var data = readStore();
+    if (Object.prototype.hasOwnProperty.call(data, "rp-out")) {
+      delete data["rp-out"];
+      writeStore(data);
+    }
     Array.prototype.forEach.call(document.querySelectorAll("main input, main select, main textarea:not([readonly])"), function (el) {
       if (!el.id || !Object.prototype.hasOwnProperty.call(data, el.id) || typeof data[el.id] !== "string") return;
       if (el.tagName === "SELECT") {
