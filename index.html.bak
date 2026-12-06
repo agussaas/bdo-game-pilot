@@ -3289,14 +3289,25 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     });
   });
 
-  /* Output Login/Logout: klik otomatis langsung di copy */
+  /* Output Login/Logout/Laporan: klik otomatis langsung di copy */
   ["lg-out", "lo-out", "rp-out"].forEach(function (id) {
     var el = document.getElementById(id);
     var selectAll = function () {
       el.select();
       el.setSelectionRange(0, el.value.length);
     };
-    el.addEventListener("click", selectAll);
+    var copyOut = function () {
+      selectAll();
+      if (!el.value) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(function () {
+          try { document.execCommand("copy"); } catch (e) {}
+        });
+      } else {
+        try { document.execCommand("copy"); } catch (e) {}
+      }
+    };
+    el.addEventListener("click", copyOut);
     el.addEventListener("focus", selectAll);
   });
 
