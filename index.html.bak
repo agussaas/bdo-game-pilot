@@ -1018,8 +1018,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </fieldset>
 <p><strong>Note:</strong></p>
 <ul>
-<li><em>Cek KPI sendiri</em>: jika yang dibagikan hanya AVG, ubah <em>Input</em> bulan itu menjadi <em>AVG</em>, isi AVG-nya, lalu lihat KPI-nya di kolom <em>KPI</em></li>
-<li><em>Proyeksi ke depan</em>: untuk mengetahui KPI yang harus didapat agar mencapai target AVG tertentu, klik <em>Tambah bulan</em>, ubah <em>Input</em> bulan baru menjadi <em>AVG</em>, isi target AVG-nya, lalu lihat KPI yang dibutuhkan di kolom <em>KPI</em> dan tier-nya di kolom <em>Tier</em></li>
+<li>Jika yang dibagikan hanya AVG, ubah <em>Input</em> bulan itu menjadi <em>AVG</em>, isi AVG-nya, lalu lihat KPI-nya di kolom <em>KPI</em></li>
+<li>Untuk mengetahui KPI yang harus didapat agar mencapai target AVG tertentu, klik <em>Tambah bulan</em>, ubah <em>Input</em> bulan baru menjadi <em>AVG</em>, isi target AVG-nya, lalu lihat KPI yang dibutuhkan di kolom <em>KPI</em> dan tier-nya di kolom <em>Tier</em></li>
 <li>AVG adalah rata-rata KPI bulan ini dan 2 bulan sebelumnya (rata-rata 3 bulan terakhir)</li>
 <li>Kolom <em>Input</em> menentukan mana yang akan diisi, bisa: <em>KPI</em> atau <em>AVG</em></li>
 <li class="red">Pilih <em>KPI</em>: AVG dihitung dari KPI. Pilih <em>AVG</em>: KPI dihitung balik dari AVG dan KPI bulan-bulan sebelumnya</li>
@@ -1033,6 +1033,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li>Tier: June <samp>No Tier</samp>, July <samp>Tier 0</samp>, August <samp>No Tier</samp>, September <samp>No Tier</samp></li>
 <li>October 2026, Input AVG <code>75.76</code>: KPI <samp>88.43</samp> (3 × 75.76 − (59.61 + 79.24)), Tier <samp>Tier 0</samp></li>
 <li>Sebaliknya, Input KPI <code>88.43</code>: AVG Oktober <samp>75.76</samp></li>
+<li>November 2026, Input AVG <code>83.96</code>: KPI <samp>84.21</samp> (3 × 83.96 − (79.24 + 88.43)), Tier <samp>Tier 1</samp></li>
 </ul>
 <details>
 <summary>Perhitungan</summary>
@@ -1070,7 +1071,22 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <p><label for="lo-format">Format:</label> <select id="lo-format" name="format"><option value="default">Template (Nama: AGUS)</option><option value="space" selected>Spasi (Nama : AGUS)</option></select></p>
 <p><label for="lo-pilot">Pilot:</label> <select id="lo-pilot" name="pilot" aria-label="Pilih data pilot (Logout)"></select></p>
 <p><label for="lo-login">No Login:</label> <input type="text" id="lo-login" name="login" value=""></p>
-<p><label for="lo-order">No Order:</label> <input type="text" inputmode="numeric" id="lo-order" name="order" value=""></p>
+<p id="lo-order-sel-row" hidden><label for="lo-order-sel">No Order (PC):</label> <select id="lo-order-sel" name="order-sel">
+<option value="14101" selected>PC 1: 14101</option>
+<option value="14102">PC 2: 14102</option>
+<option value="14103">PC 3: 14103</option>
+<option value="14104">PC 4: 14104</option>
+<option value="14105">PC 5: 14105</option>
+<option value="14106">PC 6: 14106</option>
+<option value="14107">PC 7: 14107</option>
+<option value="14108">PC 8: 14108</option>
+<option value="14109">PC 9: 14109</option>
+<option value="14110">PC 10: 14110</option>
+<option value="14111">PC 11: 14111</option>
+<option value="14112">PC 12: 14112</option>
+<option value="custom">Edit (custom)</option>
+</select></p>
+<p id="lo-order-row"><label for="lo-order" id="lo-order-l">No Order:</label> <input type="text" inputmode="numeric" id="lo-order" name="order" value=""></p>
 <p><label for="lo-nama">Nama:</label> <input type="text" id="lo-nama" name="nama" value="AGUS"></p>
 <p><label for="lo-divisi">Divisi:</label> <select id="lo-divisi" name="divisi">
 <option value="ASCENDANT" selected>ASCENDANT</option>
@@ -1118,7 +1134,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li><code>KAJIAN</code>: jika ada pengajian</li>
 </ul>
 </li>
-<li><em>No Order</em> untuk jamkos formatnya <code>141</code> diikuti nomor PC <em>dua digit</em>, sampai PC 12:
+<li><em>No Order</em> untuk jamkos formatnya <code>141</code> diikuti nomor PC <em>dua digit</em>, sampai PC 12. Jika Type Job <em>LAIN2</em>, No Order dipilih dari daftar ini, atau pilih <em>Edit (custom)</em> untuk isi manual:
 <ul>
 <li>PC 1 = <code>14101</code></li>
 <li>PC 2 = <code>14102</code></li>
@@ -1440,6 +1456,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     });
     /* Notepad tidak punya default, jadi Reset dan Clear sama: kosongkan */
     if (prefix === "reset") document.getElementById("clear-note").click();
+    /* Kotak import laporan juga tidak punya default: Reset dan Clear sama */
+    if (prefix === "reset") document.getElementById("clear-import").click();
     /* Gambar Pilot tidak punya default, jadi Reset dan Clear sama: hapus semua */
     imgTx("readwrite", function (s) { s.clear(); }).then(imgRender).then(function () {
       imgSay("");
@@ -2087,6 +2105,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     if (!isFinite(price)) throw new Error("'" + text + "' bukan harga yang valid");
     if (price <= 0) throw new Error("harga harus lebih dari nol");
     if (price > 1e15) throw new Error("harga terlalu besar");
+    if (Math.trunc(price) === 0) throw new Error("harga harus lebih dari nol");
     return { value: value, mult: mult, price: BigInt(Math.trunc(price)) };
   };
 
@@ -2138,10 +2157,10 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     outs[1].value = fmtDuration(duration.seconds) + " duration + " +
       fmtDuration(cooldown.seconds) + " cooldown (one buff covers " + fmtDuration(cycle) + ")";
     outs[2].value = countStr + " " + (count === 1 ? "buff" : "buffs");
-    outs[3].value = price
+    put("b-o4", price
       ? countStr + " x " + price.price.toLocaleString("en-US") + " = " +
         (BigInt(count) * price.price).toLocaleString("en-US") + " silver"
-      : "";
+      : null);
 
     var lines = [
       shift.value + " × " + shift.mult + " = " + shift.seconds,
@@ -2156,7 +2175,9 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       lines.push("floor(" + price.value + " × " + price.mult + ") = " + price.price.toString());
       lines.push(countStr + " × " + price.price.toString() + " = " + (BigInt(count) * price.price).toString());
     }
-    fill("b-s", lines, 9);
+    fill("b-s", lines, 7);
+    put("b-s8", price ? lines[7] : null);
+    put("b-s9", price ? lines[8] : null);
   };
 
   /* 6. BDO tax calculator */
@@ -2869,7 +2890,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       { m: "July 2026", mode: "kpi", kpi: "85.07", avg: "" },
       { m: "August 2026", mode: "kpi", kpi: "59.61", avg: "" },
       { m: "September 2026", mode: "kpi", kpi: "79.24", avg: "" },
-      { m: "October 2026", mode: "avg", kpi: "", avg: "75.76" }
+      { m: "October 2026", mode: "avg", kpi: "", avg: "75.76" },
+      { m: "November 2026", mode: "avg", kpi: "", avg: "83.96" }
     ];
   };
   var kpiRows = kpiDefaults();
@@ -3148,6 +3170,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     bobby: { nama: "BOBBY", divisi: "ASCENDANT", absen: "HK064" },
     daffa: { nama: "DAFFA", divisi: "ASCENDANT", absen: "HK122" },
     denis: { nama: "DENIS", divisi: "ASCENDANT", absen: "HK111" },
+    eza: { nama: "EZA", divisi: "ASCENDANT", absen: "HK146" },
     fairuz: { nama: "FAIRUZ", divisi: "ASCENDANT", absen: "HK117" },
     fajar: { nama: "FAJAR", divisi: "ASCENDANT", absen: "HK092" },
     faris: { nama: "FARIS", divisi: "ASCENDANT", absen: "ST002" },
@@ -3155,6 +3178,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     febri: { nama: "FEBRI", divisi: "ASCENDANT", absen: "HK096" },
     heri: { nama: "HERI", divisi: "ASCENDANT", absen: "HK084" },
     insan: { nama: "INSAN", divisi: "ASCENDANT", absen: "HK093" },
+    jakaindra: { nama: "JAKAINDRA", divisi: "ASCENDANT", absen: "HK144" },
     jibril: { nama: "JIBRIL", divisi: "ASCENDANT", absen: "HK019" },
     mosa: { nama: "MOSA", divisi: "ASCENDANT", absen: "HK040" },
     nafis: { nama: "NAFIS", divisi: "ASCENDANT", absen: "HK063" },
@@ -3210,10 +3234,15 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     var loSep = function (defSpace) { return loSpace || defSpace ? " : " : ": "; };
     document.getElementById("lo-lain-row").hidden = !lain;
     document.getElementById("lo-progress-row").hidden = lain;
+    var loOrderSel = v("lo-order-sel");
+    var loOrderPick = lain && loOrderSel !== "custom";
+    document.getElementById("lo-order-sel-row").hidden = !lain;
+    document.getElementById("lo-order-row").hidden = loOrderPick;
+    document.getElementById("lo-order-l").textContent = lain ? "No Order (custom):" : "No Order:";
     var lines = [
       "Logout",
       "No Login" + loSep(false) + v("lo-login"),
-      "No order" + loSep(false) + v("lo-order"),
+      "No order" + loSep(false) + (loOrderPick ? loOrderSel : v("lo-order")),
       "Nama" + loSep(false) + v("lo-nama"),
       "Divisi" + loSep(false) + v("lo-divisi"),
       "No Absen" + loSep(true) + v("lo-absen"),
@@ -4116,7 +4145,6 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   /* Hapus semua gambar */
   document.getElementById("pi-delete-all").addEventListener("click", function () {
     if (!imgList.querySelector("figure")) return;
-    if (!window.confirm("Hapus semua gambar?")) return;
     imgTx("readwrite", function (s) { s.clear(); }).then(imgRender).then(function () {
       imgSay("");
     }).catch(imgFail);
