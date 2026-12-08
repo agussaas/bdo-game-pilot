@@ -22,7 +22,7 @@
 
 <style>
 
-/* Fallback warna untuk browser tanpa light-dark() */
+/* Fallback jika browser tidak support light-dark() */
 :root { --bg: #ffffff; --fg: #1a1a1a; --ctl: #f3f3f3; --bd: #6b6b6b; --sel-bg: #1a1a1a; --sel-fg: #ffffff; }
 .up { color: #0b6b2b; }
 .down, .red { color: #b00020; }
@@ -140,6 +140,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 #data-msg:empty { display: none; }
 dialog ul {list-style: none; padding-left: 0; }
 dialog a { display: inline-block; padding: 0.25rem 0; }
+#filter-list label { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; }
 
 #note-images, #tax-images, #pilot-images {
   display: grid;
@@ -182,7 +183,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </script>
 
 <script>
-/* Cek browser: BigInt, regex \p{} dan matchAll wajib ada */
+/* Cek browser: BigInt, regex \p{} dan matchAll */
 (function () {
   var ok = true;
   try {
@@ -213,9 +214,10 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <button type="button" id="theme-toggle"><span id="theme-icon" aria-hidden="true">☾</span> <span id="theme-label">Mode Gelap</span></button>
 <button type="button" id="help-open" aria-haspopup="dialog"><span aria-hidden="true">?</span> <span>Help</span></button>
 <button type="button" id="data-open" aria-haspopup="dialog"><span aria-hidden="true">💾</span> <span>Import/Export</span></button>
+<button type="button" id="filter-open" aria-haspopup="dialog"><span aria-hidden="true">🔍</span> <span>Filter</span></button>
 <button type="button" id="purge-open" aria-haspopup="dialog"><span aria-hidden="true">🗑</span> <span>Purge</span></button>
 
-<!-- List semua tab -->
+<!-- Navigation -->
 <nav role="tablist" aria-label="Tab">
 <button type="button" role="tab" id="tab-stopwatch" aria-controls="panel-stopwatch" aria-selected="true">Google Stopwatch</button>
 <button type="button" role="tab" id="tab-hourly" aria-controls="panel-hourly" aria-selected="false" tabindex="-1">Progress Hourly (Tanpa Agris)</button>
@@ -1295,6 +1297,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 </ul>
 <p><em>Use at your own risk!</em></p>
 <img alt="GitHub License" src="https://img.shields.io/github/license/agussaas/bdo-game-pilot">
+<img alt="GitHub Release" src="https://img.shields.io/github/v/release/agussaas/bdo-game-pilot">
 <br />
 <p><button type="button" id="help-close">Tutup</button></p>
 </dialog>
@@ -1314,6 +1317,13 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <input type="file" id="data-file" accept="application/json,.json" hidden>
 </dialog>
 
+<!-- Filter dialog -->
+<dialog id="filter-dialog" aria-labelledby="filter-title">
+<h2 id="filter-title">Filter</h2>
+<div id="filter-list"></div>
+<p><button type="button" id="filter-all">Tampilkan semua</button> <button type="button" id="filter-close">Tutup</button></p>
+</dialog>
+
 <!-- Image dialog -->
 <dialog id="image-dialog" aria-label="Gambar" autofocus tabindex="-1">
 <img id="image-dialog-img" alt="">
@@ -1323,7 +1333,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 (function () {
   "use strict";
 
-  /* Tidak peduli berapa element HTML-nya, tinggi textarea wajib mengikuti semua element HTML */
+  /* Tinggi textarea wajib mengikuti semua element HTML */
   var fit = function (el) {
     if (!el.clientWidth) return;
     el.style.height = "auto";
@@ -1344,7 +1354,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
       fitAllNow();
     });
   };
-  /* Detik dari jam, toleran error float (mis. 31744.999999999) */
+  /* Detik dari jam, error float (mis. 31744.999999999) */
   var floorSec = function (h) { return Math.floor(h * 3600 + 1e-7); };
   var fmtDur = function (s) {
     return Math.floor(s / 3600) + " Hours " + Math.floor((s % 3600) / 60) + " Minutes " + (s % 60) + " Seconds";
@@ -1357,7 +1367,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     }
   };
 
-  /* Input angka: pemisah ribuan (koma), koma yang diketik diabaikan saat menghitung */
+  /* Input angka: pemisah ribuan (koma), abaikan koma */
   var readNum = function (id) {
     var t = document.getElementById(id).value.replace(/,/g, "").trim();
     return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t) ? t : "";
@@ -1454,14 +1464,16 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     Array.prototype.forEach.call(document.querySelectorAll('main button[id^="' + prefix + '-"]'), function (b) {
       b.click();
     });
-    /* Notepad tidak punya default, jadi Reset dan Clear sama: kosongkan */
+    /* Notepad tidak punya default, jadi Reset dan Clear dikosongkan */
     if (prefix === "reset") document.getElementById("clear-note").click();
-    /* Kotak import laporan juga tidak punya default: Reset dan Clear sama */
+    /* Kotak import laporan juga tidak punya default: Reset dan Clear dikosongkan */
     if (prefix === "reset") document.getElementById("clear-import").click();
-    /* Gambar Pilot tidak punya default, jadi Reset dan Clear sama: hapus semua */
+    /* Pilot Image tidak punya default, jadi Reset dan Clear sama: hapus semua */
     imgTx("readwrite", function (s) { s.clear(); }).then(imgRender).then(function () {
       imgSay("");
     }).catch(imgFail);
+    /* Filter tab tidak punya default, jadi Reset dan Clear sama */
+    filterShowAll();
     /* Pilot di Import/Export kembali ke default (tidak dipilih) */
     document.getElementById("data-pilot").value = "";
     document.getElementById("data-msg").textContent = "";
@@ -1470,8 +1482,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   document.getElementById("purge-reset").addEventListener("click", function () { purgeAll("reset"); });
   document.getElementById("purge-clear").addEventListener("click", function () { purgeAll("clear"); });
 
-  /* Import/Export (data tersimpan di localStorage) */
-  var DATA_KEYS = ["bdo-game-pilot:inputs", "bdo-game-pilot:kpi", "bdo-game-pilot:compen-items", "bdo-game-pilot:tab", "theme"];
+  /* Import/Export (localStorage) */
+  var DATA_KEYS = ["bdo-game-pilot:inputs", "bdo-game-pilot:kpi", "bdo-game-pilot:compen-items", "bdo-game-pilot:tab", "bdo-game-pilot:filter", "theme"];
   var dataDlg = document.getElementById("data-dialog");
   var dataMsg = document.getElementById("data-msg");
   var dataFile = document.getElementById("data-file");
@@ -1567,6 +1579,12 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
             if (!Array.isArray(JSON.parse(s))) throw new Error("data KPI tidak valid");
           } else if (k === "bdo-game-pilot:compen-items") {
             if (!Array.isArray(JSON.parse(s))) throw new Error("data item RNG tidak valid");
+          } else if (k === "bdo-game-pilot:filter") {
+            var fl = JSON.parse(s);
+            if (!Array.isArray(fl) || fl.length >= document.querySelectorAll('[role="tab"]').length ||
+                !fl.every(function (id) { return typeof id === "string" && id.indexOf("tab-") === 0 && !!document.getElementById(id); })) {
+              throw new Error("data filter tidak valid");
+            }
           } else if (k === "theme") {
             if (s !== "light" && s !== "dark") throw new Error("data tema tidak valid");
           } else if (k === "bdo-game-pilot:tab") {
@@ -1579,19 +1597,25 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
         dataFile.value = "";
         return;
       }
-      try {
-        DATA_KEYS.forEach(function (k) {
-          if (Object.prototype.hasOwnProperty.call(clean, k)) localStorage.setItem(k, clean[k]);
-          else localStorage.removeItem(k);
-        });
-      } catch (e) {
-        dataMsg.textContent = "Import gagal: storage browser penuh atau diblokir";
-        dataFile.value = "";
+      var applyStorage = function () {
+        try {
+          DATA_KEYS.forEach(function (k) {
+            if (Object.prototype.hasOwnProperty.call(clean, k)) localStorage.setItem(k, clean[k]);
+            else localStorage.removeItem(k);
+          });
+        } catch (e) {
+          dataMsg.textContent = "Import gagal: storage browser penuh atau diblokir";
+          dataFile.value = "";
+          return false;
+        }
+        return true;
+      };
+      if (!Array.isArray(parsed.images)) {
+        if (applyStorage()) location.reload();
         return;
       }
-      if (!Array.isArray(parsed.images)) { location.reload(); return; }
       imgImportAll(parsed.images).then(function () {
-        location.reload();
+        if (applyStorage()) location.reload();
       }).catch(function (e) {
         dataMsg.textContent = "Import gambar gagal: " + ((e && e.message) || "terjadi kesalahan");
         dataFile.value = "";
@@ -1615,14 +1639,17 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     }
     fitAll();
   }
-  tabs.forEach(function (t, i) {
+  tabs.forEach(function (t) {
     t.addEventListener("click", function () { activate(t); });
     t.addEventListener("keydown", function (ev) {
+      var vis = tabs.filter(function (x) { return !x.hidden; });
+      var i = vis.indexOf(t);
+      if (i === -1) return;
       var n = null;
-      if (ev.key === "ArrowRight") n = tabs[(i + 1) % tabs.length];
-      if (ev.key === "ArrowLeft") n = tabs[(i + tabs.length - 1) % tabs.length];
-      if (ev.key === "Home") n = tabs[0];
-      if (ev.key === "End") n = tabs[tabs.length - 1];
+      if (ev.key === "ArrowRight") n = vis[(i + 1) % vis.length];
+      if (ev.key === "ArrowLeft") n = vis[(i + vis.length - 1) % vis.length];
+      if (ev.key === "Home") n = vis[0];
+      if (ev.key === "End") n = vis[vis.length - 1];
       if (n) { ev.preventDefault(); activate(n); n.focus(); }
     });
   });
@@ -1632,6 +1659,84 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
   try { savedTab = localStorage.getItem(TAB_KEY); } catch (e) {}
   var lastTab = tabs.filter(function (t) { return t.id === savedTab; })[0];
   if (lastTab) activate(lastTab, true);
+
+  /* Filter tab: show/hide tiap tab */
+  var FILTER_KEY = "bdo-game-pilot:filter";
+  var filterDlg = document.getElementById("filter-dialog");
+  var filterList = document.getElementById("filter-list");
+  var filterHidden = [];
+  try {
+    var filterSaved = JSON.parse(localStorage.getItem(FILTER_KEY) || "[]");
+    if (Array.isArray(filterSaved)) {
+      filterHidden = tabs.filter(function (t) { return filterSaved.indexOf(t.id) !== -1; }).map(function (t) { return t.id; });
+    }
+  } catch (e) {}
+  if (filterHidden.length >= tabs.length) filterHidden = [];
+
+  var filterSave = function () {
+    try {
+      if (filterHidden.length) localStorage.setItem(FILTER_KEY, JSON.stringify(filterHidden));
+      else localStorage.removeItem(FILTER_KEY);
+    } catch (e) {}
+  };
+  var filterApply = function () {
+    tabs.forEach(function (t) { t.hidden = filterHidden.indexOf(t.id) !== -1; });
+    Array.prototype.forEach.call(filterList.querySelectorAll("input"), function (cb) {
+      cb.checked = filterHidden.indexOf(cb.getAttribute("data-tab")) === -1;
+    });
+    var cur = tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0];
+    if (!cur || cur.hidden) {
+      var first = tabs.filter(function (t) { return !t.hidden; })[0];
+      if (first) activate(first);
+    }
+    fitAll();
+  };
+  var filterShowAll = function () {
+    filterHidden = [];
+    filterSave();
+    filterApply();
+  };
+
+  tabs.forEach(function (t) {
+    var lb = document.createElement("label");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.setAttribute("data-tab", t.id);
+    lb.appendChild(cb);
+    lb.appendChild(document.createTextNode(t.textContent.trim()));
+    filterList.appendChild(lb);
+  });
+  filterList.addEventListener("change", function (ev) {
+    var cb = ev.target;
+    var id = cb.getAttribute && cb.getAttribute("data-tab");
+    if (!id) return;
+    var next = filterHidden.filter(function (x) { return x !== id; });
+    if (!cb.checked) next.push(id);
+    /* Minimal satu tab harus tetap tampil */
+    if (next.length >= tabs.length) { cb.checked = true; return; }
+    filterHidden = next;
+    filterSave();
+    filterApply();
+  });
+
+  var closeFilter = function () {
+    if (typeof filterDlg.close === "function") filterDlg.close();
+    else filterDlg.removeAttribute("open");
+  };
+  document.getElementById("filter-open").addEventListener("click", function () {
+    if (filterDlg.open) return;
+    if (typeof filterDlg.showModal === "function") filterDlg.showModal();
+    else filterDlg.setAttribute("open", "");
+  });
+  document.getElementById("filter-all").addEventListener("click", filterShowAll);
+  document.getElementById("filter-close").addEventListener("click", closeFilter);
+  filterDlg.addEventListener("click", function (ev) {
+    if (ev.target !== filterDlg) return;
+    var r = filterDlg.getBoundingClientRect();
+    var inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+    if (!inside) closeFilter();
+  });
+  filterApply();
 
   /* 1. Google Stopwatch */
   var calcStopwatch = function () {
@@ -1652,25 +1757,28 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     document.getElementById("sw-out").value = code;
   };
 
-  /* Klik stopwatch: langsung siap di copy */
-  var swOut = document.getElementById("sw-out");
-  var selectSwOut = function () {
-    swOut.select();
-    swOut.setSelectionRange(0, swOut.value.length);
-  };
-  var copySwOut = function () {
-    selectSwOut();
-    if (!swOut.value) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(swOut.value).catch(function () {
+  /* Select and copy result */
+  var bindCopyOut = function (id) {
+    var el = document.getElementById(id);
+    var selectAll = function () {
+      el.select();
+      el.setSelectionRange(0, el.value.length);
+    };
+    var copyOut = function () {
+      selectAll();
+      if (!el.value) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(function () {
+          try { document.execCommand("copy"); } catch (e) {}
+        });
+      } else {
         try { document.execCommand("copy"); } catch (e) {}
-      });
-    } else {
-      try { document.execCommand("copy"); } catch (e) {}
-    }
+      }
+    };
+    el.addEventListener("click", copyOut);
+    el.addEventListener("focus", selectAll);
   };
-  swOut.addEventListener("click", copySwOut);
-  swOut.addEventListener("focus", selectSwOut);
+  bindCopyOut("sw-out");
 
   /* 2. Progress hourly tanpa Agris */
   var calcHourly = function () {
@@ -3289,27 +3397,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     });
   });
 
-  /* Output Login/Logout/Laporan: klik otomatis langsung di copy */
-  ["lg-out", "lo-out", "rp-out"].forEach(function (id) {
-    var el = document.getElementById(id);
-    var selectAll = function () {
-      el.select();
-      el.setSelectionRange(0, el.value.length);
-    };
-    var copyOut = function () {
-      selectAll();
-      if (!el.value) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(el.value).catch(function () {
-          try { document.execCommand("copy"); } catch (e) {}
-        });
-      } else {
-        try { document.execCommand("copy"); } catch (e) {}
-      }
-    };
-    el.addEventListener("click", copyOut);
-    el.addEventListener("focus", selectAll);
-  });
+  /* Output Login/Logout/Laporan */
+  ["lg-out", "lo-out", "rp-out"].forEach(bindCopyOut);
 
   /* 13. Laporan */
   var calcLaporan = function () {
@@ -3429,7 +3518,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
     applyPilot("rp-pilot", { "rp-nama": "nama", "rp-divisi": "divisi", "rp-absen": "absen" });
   });
 
-// 14. Import Laporan
+  /* 14. Import Laporan */
   var importLaporan = function () {
     var rawText = document.getElementById("rp-import-text").value;
     var logEl = document.getElementById("rp-import-log");
@@ -3589,7 +3678,8 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
         logThis("[WARN] Progress (Lists) tidak ditemukan");
       }
     } else if (matchFullProg) {
-      if (matchFullProg[1]) {        document.getElementById("rp-progress").value = matchFullProg[1].trim();
+      if (matchFullProg[1]) {
+        document.getElementById("rp-progress").value = matchFullProg[1].trim();
         logThis("[OK] Progress: " + matchFullProg[1].trim());
       }
       
@@ -3606,8 +3696,12 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
         var firstTok = firstPart.split(/\s+/).filter(function (x) { return x; });
         var spotStr = firstPart;
         if (firstTok.length && firstTok[0].toUpperCase().indexOf("LS") === 0) {
-          document.getElementById("rp-ls").value = firstTok[0];
-          spotStr = firstTok.slice(1).join(" ") || headParts.shift() || "";
+          var lsTok = firstTok.shift();
+          if (lsTok.toUpperCase() === "LS" && firstTok.length && /^\d+$/.test(firstTok[0])) {
+            lsTok += " " + firstTok.shift();
+          }
+          document.getElementById("rp-ls").value = lsTok;
+          spotStr = firstTok.join(" ") || headParts.shift() || "";
         }
         if (slashParts.length === 1) buffParts = headParts;
         if (buffParts.length) document.getElementById("rp-buff").value = buffParts.join(", ");
