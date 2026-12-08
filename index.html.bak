@@ -1296,8 +1296,7 @@ try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved 
 <li><a href="http://t.me/Agus_HK059" target="_blank" rel="noopener noreferrer">AGUS</a></li>
 </ul>
 <p><em>Use at your own risk!</em></p>
-<img alt="GitHub License" src="https://img.shields.io/github/license/agussaas/bdo-game-pilot">
-<img alt="GitHub Release" src="https://img.shields.io/github/v/release/agussaas/bdo-game-pilot">
+<img alt="GitHub License" src="https://img.shields.io/github/license/agussaas/bdo-game-pilot"> <img alt="GitHub Release" src="https://img.shields.io/github/v/release/agussaas/bdo-game-pilot">
 <br />
 <p><button type="button" id="help-close">Tutup</button></p>
 </dialog>
